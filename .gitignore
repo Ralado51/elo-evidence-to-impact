@@ -31,3 +31,7 @@ local_data/
 Thumbs.db
 .idea/
 .vscode/
+
+# Build revision stamps (written by scripts/write_build_info.mjs before packing)
+web/v3/build-info.json
+web/s2/build-info.json

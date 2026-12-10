@@ -1,18 +1,18 @@
-# Elo Functional Intelligence v1.0.0-mvp
+# Elo Functional Intelligence v1.0.1-mvp
 
 Release demonstrativa do Elo Functional Intelligence. Use exclusivamente dados sintéticos em uma instância local. O protótipo e a contagem por câmera não têm validação clínica.
 
 ## Instalação e inicialização
 
-Requisitos: Git, Bash (Linux, macOS ou WSL), Python 3.11 ou superior, Node.js 24, curl e um navegador moderno. A câmera física requer autorização do navegador e do participante e funciona em contexto seguro, como localhost.
+Requisitos: Git, Bash (Linux, macOS ou WSL), Python 3.11 ou superior, Node.js 22 ou superior (testado com Node 22), curl e um navegador moderno. A câmera física requer autorização do navegador e do participante e funciona em contexto seguro, como localhost.
 
-Confira o SHA-256 do bundle contra o arquivo `.sha256` distribuído junto dele. No Linux, rode `sha256sum -c elo-v1.0.0-mvp.bundle.sha256`. No PowerShell, use `Get-FileHash elo-v1.0.0-mvp.bundle -Algorithm SHA256` e compare o resultado completo.
+Confira o SHA-256 do bundle contra o arquivo `.sha256` distribuído junto dele. No Linux, rode `sha256sum -c elo-v1.0.1-mvp-public-candidate.bundle.sha256`. No PowerShell, use `Get-FileHash elo-v1.0.1-mvp-public-candidate.bundle -Algorithm SHA256` e compare o resultado completo.
 
 ```bash
-git -c core.autocrlf=false clone -b release/v1.0.0-mvp elo-v1.0.0-mvp.bundle elo-mvp
+git -c core.autocrlf=false clone -b main elo-v1.0.1-mvp-public-candidate.bundle elo-mvp
 cd elo-mvp
 git config core.autocrlf false
-git switch --detach v1.0.0-mvp
+git switch --detach v1.0.1-mvp
 python3 -m venv .venv
 .venv/bin/python -m pip install ./api
 export PYTHON="$PWD/.venv/bin/python"
@@ -43,6 +43,6 @@ Preserve as quebras de linha LF ao extrair o repositório. A conversão para CRL
 - Há falhas conhecidas nos anúncios dinâmicos a leitores de tela (`live_region`). A demonstração não certifica acessibilidade.
 - O S2 tem limitações experimentais documentadas no [relatório de implementação](docs/arch/S2_IMPLEMENTATION_REPORT.md). A validação automatizada com câmera simulada não substitui um ensaio com equipamento físico.
 - Use o servidor somente em loopback. As credenciais são públicas por desenho e destinam-se à demonstração isolada. Não use dados reais ou serviços de produção.
-- O [inventário do MediaPipe](web/s2/vendor/DEPENDENCIES_AND_LICENSES.md) documenta a licença Apache-2.0 do runtime e a atribuição do modelo pela ficha da família Hand Tracking. Confirme com o responsável pela publicação a cobertura de redistribuição do artefato exato do modelo.
+- MediaPipe: o runtime (`@mediapipe/tasks-vision` 0.10.21) e o modelo Hand Landmarker (Full, float16 v1) são distribuídos sob Apache-2.0, com licença verificada em 27/11/2026. O registro de verificação está em [docs/third-party/mediapipe-hand-landmarker.md](docs/third-party/mediapipe-hand-landmarker.md) e o inventário em [web/s2/vendor/DEPENDENCIES_AND_LICENSES.md](web/s2/vendor/DEPENDENCIES_AND_LICENSES.md).
 
 [README original do protótipo](README.md)

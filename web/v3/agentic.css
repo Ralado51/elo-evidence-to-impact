@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap");
+@import url("./fonts/fonts.css");
 @import url("./ds/ds-icons.css");
 [hidden] { display: none !important; }
 body.ag { max-width: 46rem; margin: 0 auto; padding: 1.25rem; font-family: "Inter", system-ui, sans-serif; line-height: 1.5; color: #1c242b; background: #f8f9fa; }

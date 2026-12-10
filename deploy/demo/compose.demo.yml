@@ -1,9 +1,10 @@
 # Public demo of Elo (synthetic data only), as a Portainer Git stack behind the existing Traefik.
 # Compose file path in Portainer: deploy/demo/compose.demo.yml   (build context = repository root)
 # Stack environment (secrets go here, never in the repo):
-#   DEMO_DOMAIN          (demo.eloterapia.com.br)   DNS A record must point to the VPS
+#   DEMO_DOMAIN          (required, no default)   DNS A record must point to the VPS
 #   TRAEFIK_ENTRYPOINT   (websecure)   CERT_RESOLVER (leresolver)   TRAEFIK_NETWORK (proxy)
 #   DEMO_USER (terapeuta_demo)   DEMO_PASSWORD (required: set a strong password; share only with the jury)
+# The domain always comes from the DEMO_DOMAIN variable (no default: older demo hostnames are obsolete).
 # HTTPS is mandatory: browsers block the camera on plain http.
 services:
   api:
@@ -35,7 +36,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
-      - traefik.http.routers.elo-demo.rule=Host(`${DEMO_DOMAIN:-demo.eloterapia.com.br}`)
+      - traefik.http.routers.elo-demo.rule=Host(`${DEMO_DOMAIN:?set DEMO_DOMAIN}`)
       - traefik.http.routers.elo-demo.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.elo-demo.tls=true
       - traefik.http.routers.elo-demo.tls.certresolver=${CERT_RESOLVER:-leresolver}

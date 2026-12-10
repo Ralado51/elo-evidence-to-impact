@@ -1,6 +1,8 @@
 # Demo pública (dados sintéticos) — VPS + Portainer + Traefik
 
-1. DNS: registro A de `demo.eloterapia.com.br` (ou outro) para o IP da VPS.
+**Domínios.** O domínio sempre vem de variável (`DEMO_DOMAIN` aqui, `NEXT_DOMAIN` em `deploy/next/compose.next.yml`). Na prática: `functional.eloterapia.com.br` é a stack da versão submetida (tag `v1.0.1-mvp`, este compose) e `next.eloterapia.com.br` é a stack da versão da final (branch `next/visao-agentic`, `deploy/next/compose.next.yml`). As duas são independentes (volumes e roteadores com nomes próprios).
+
+1. DNS: registro A do domínio escolhido (valor de `DEMO_DOMAIN`, sem padrão no compose) para o IP da VPS.
 2. Portainer → Stacks → Add stack → Repository: este repositório, **fixe a tag/commit da release** (sem auto-update), compose path `deploy/demo/compose.demo.yml`.
 3. Variáveis do stack: `DEMO_DOMAIN`, `DEMO_PASSWORD` (obrigatória, forte), opcionais `DEMO_USER`, `CERT_RESOLVER`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_NETWORK`.
 4. Deploy; confira `https://<domínio>/api/v3/health` e `https://<domínio>/v3/build-info.json`.

@@ -218,16 +218,19 @@ test("Row 4/5/8/10/12 static invariants on web/v3/participant*", () => {
   const appJs = fs.readFileSync(path.join(V3_DIR, "participant_app.mjs"), "utf8");
   const modelJs = fs.readFileSync(path.join(V3_DIR, "participant_model.mjs"), "utf8");
 
-  // Row 4: Zero getUserMedia or mediaDevices usage anywhere in participant screen/modules
+  // Row 4: the participant screen/modules never open the camera (zero getUserMedia). Listing camera
+  // choices with mediaDevices.enumerateDevices() is allowed (no stream, no capture); any other mediaDevices use is not.
   for (const [name, content] of [
     ["participant.html", html],
     ["participant_app.mjs", appJs],
     ["participant_model.mjs", modelJs],
   ]) {
+    assert.equal(/getUserMedia/i.test(content), false, `${name} must never reference getUserMedia`);
+    const withoutEnumerate = content.replace(/navigator\.mediaDevices\??\.enumerateDevices/g, "");
     assert.equal(
-      /getUserMedia|mediaDevices/i.test(content),
+      /mediaDevices/i.test(withoutEnumerate),
       false,
-      `${name} must never reference getUserMedia or mediaDevices`
+      `${name} may only use mediaDevices.enumerateDevices (no other mediaDevices access)`
     );
   }
 

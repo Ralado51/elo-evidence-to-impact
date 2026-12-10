@@ -25,6 +25,36 @@
       "inlineLinkExceptions": []
     },
     {
+      "id": "v3-acompanhamento",
+      "path": "/v3/acompanhamento.html",
+      "liveRegionModule": "/v3/a11y.mjs",
+      "inlineLinkExceptions": []
+    },
+    {
+      "id": "v3-componentes",
+      "path": "/v3/componentes.html",
+      "liveRegionModule": "/v3/a11y.mjs",
+      "inlineLinkExceptions": []
+    },
+    {
+      "id": "v3-entre-sessoes",
+      "path": "/v3/entre-sessoes.html",
+      "liveRegionModule": "/v3/a11y.mjs",
+      "inlineLinkExceptions": []
+    },
+    {
+      "id": "v3-relogio",
+      "path": "/v3/relogio.html",
+      "liveRegionModule": "/v3/a11y.mjs",
+      "inlineLinkExceptions": []
+    },
+    {
+      "id": "v3-rotina",
+      "path": "/v3/rotina.html",
+      "liveRegionModule": "/v3/a11y.mjs",
+      "inlineLinkExceptions": []
+    },
+    {
       "id": "s2-contador",
       "path": "/s2/contador.html",
       "liveRegionModule": "/v3/a11y.mjs",

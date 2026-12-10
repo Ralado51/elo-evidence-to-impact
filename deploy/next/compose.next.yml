@@ -2,7 +2,7 @@
 # Uso (na VPS, a partir desta pasta):
 #   export DEMO_PASSWORD='<senha nova, só para a banca>'
 #   docker compose -p elo-next -f compose.next.yml up -d --build
-# DNS: next.eloterapia.com.br -> IP da VPS. Roteadores e volumes com nomes próprios (elo-next-*),
+# DNS: o domínio vem da variável NEXT_DOMAIN (na prática next.eloterapia.com.br, versão da final; a versão submetida roda em functional.eloterapia.com.br) -> IP da VPS. Roteadores e volumes com nomes próprios (elo-next-*),
 # para não colidir com a stack elo-functional-demo.
 services:
   api:

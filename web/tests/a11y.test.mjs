@@ -15,6 +15,8 @@ const TOKENS_JSON = JSON.parse(fs.readFileSync(path.join(V3_DIR, "tokens.json"),
 const TOKENS_CSS = fs.readFileSync(path.join(V3_DIR, "tokens.css"), "utf8");
 const BASE_CSS = fs.readFileSync(path.join(V3_DIR, "base.css"), "utf8");
 const INDEX_HTML = fs.readFileSync(path.join(V3_DIR, "index.html"), "utf8");
+// index.html is now an index of entry points; the shell/component examples (labelled icons, status variants) live in componentes.html.
+const COMPONENTES_HTML = fs.readFileSync(path.join(V3_DIR, "componentes.html"), "utf8");
 const A11Y_MJS = fs.readFileSync(path.join(V3_DIR, "a11y.mjs"), "utf8");
 
 // --- WCAG 2.x sRGB relative luminance & contrast math ------------------------------------
@@ -419,6 +421,8 @@ test("Row 9: shell structure (pt-BR, skip link first, landmarks, single h1, orde
 
 // --- Row 10: Accessible names & decorative icons -----------------------------------------
 
+const SHELL_HTML = `${INDEX_HTML}\n${COMPONENTES_HTML}`; // both pages: accessible names everywhere, icon examples in componentes.html
+
 function stripVisibleText(htmlFragment) {
   const withoutHidden = htmlFragment.replace(/<([a-z0-9-]+)\b[^>]*aria-hidden=["']true["'][^>]*>[\s\S]*?<\/\1>/gi, "");
   return withoutHidden.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -427,19 +431,19 @@ function stripVisibleText(htmlFragment) {
 test("Row 10: every control has a non-empty accessible name and decorative icons sit with visible text", () => {
   // Collect <label for="id"> text
   const labelFor = new Map();
-  for (const m of INDEX_HTML.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["'][^>]*>([\s\S]*?)<\/label>/gi)) {
+  for (const m of SHELL_HTML.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["'][^>]*>([\s\S]*?)<\/label>/gi)) {
     labelFor.set(m[1], stripVisibleText(m[2]));
   }
   // Collect id -> visible text for aria-labelledby resolution
   const textById = new Map();
-  for (const m of INDEX_HTML.matchAll(/<([a-z0-9-]+)\b[^>]*\bid=["']([^"']+)["'][^>]*>([\s\S]*?)<\/\1>/gi)) {
+  for (const m of SHELL_HTML.matchAll(/<([a-z0-9-]+)\b[^>]*\bid=["']([^"']+)["'][^>]*>([\s\S]*?)<\/\1>/gi)) {
     textById.set(m[2], stripVisibleText(m[3]));
   }
 
   // Buttons and links
   for (const tag of ["button", "a"]) {
     const re = new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}>`, "gi");
-    for (const m of INDEX_HTML.matchAll(re)) {
+    for (const m of SHELL_HTML.matchAll(re)) {
       const attrs = m[1];
       if (tag === "a" && !/\bhref=/i.test(attrs)) continue;
       const ariaLabel = /\baria-label=["']([^"']+)["']/i.exec(attrs)?.[1]?.trim() || "";
@@ -453,7 +457,7 @@ test("Row 10: every control has a non-empty accessible name and decorative icons
 
   // Form controls (input, select, textarea)
   const wrappedControls = new Set();
-  for (const m of INDEX_HTML.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
+  for (const m of SHELL_HTML.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
     const lblText = stripVisibleText(m[1]);
     if (lblText.length > 0) {
       for (const ctrl of m[1].matchAll(/<(input|select|textarea)\b[^>]*>/gi)) {
@@ -461,7 +465,7 @@ test("Row 10: every control has a non-empty accessible name and decorative icons
       }
     }
   }
-  for (const m of INDEX_HTML.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
+  for (const m of SHELL_HTML.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
     const fullTag = m[0];
     const attrs = m[2];
     if (/\btype=["']hidden["']/i.test(attrs)) continue;
@@ -476,14 +480,14 @@ test("Row 10: every control has a non-empty accessible name and decorative icons
   }
 
   // Every <img> has alt
-  for (const m of INDEX_HTML.matchAll(/<img\b([^>]*)>/gi)) {
+  for (const m of SHELL_HTML.matchAll(/<img\b([^>]*)>/gi)) {
     assert.match(m[1], /\balt=["'][^"']*["']/i, `<img> missing alt: ${m[0]}`);
   }
 
   // Decorative icons are aria-hidden="true" and sit inside a parent with visible text (ACC02)
   const iconParentRe = /<(a|button|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let iconCount = 0;
-  for (const m of INDEX_HTML.matchAll(iconParentRe)) {
+  for (const m of SHELL_HTML.matchAll(iconParentRe)) {
     if (/class=["'][^"']*elo-icon[^"']*["']/i.test(m[2])) {
       iconCount++;
       assert.match(m[2], /<span\b[^>]*class=["'][^"']*elo-icon[^"']*["'][^>]*aria-hidden=["']true["']/i);
@@ -507,7 +511,7 @@ test("Row 11: native interactive controls, no tabindex > 0, no click handler on 
 // --- Row 12: Not colour alone (status variants have icon + distinct text + colour) -------
 
 test("Row 12: status pattern includes icon + colour + distinct text label per variant", () => {
-  const items = [...INDEX_HTML.matchAll(/<li\b([^>]*data-status=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/li>/gi)];
+  const items = [...COMPONENTES_HTML.matchAll(/<li\b([^>]*data-status=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/li>/gi)];
   assert.ok(items.length >= 4, `Expected >= 4 status variants, found ${items.length}`);
 
   const labels = new Set();
