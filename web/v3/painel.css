@@ -202,3 +202,13 @@
 
 /* Author display rules must never override the hidden attribute. */
 [hidden] { display: none !important; }
+
+.painel-links {
+  margin: 0;
+  font-size: var(--ds-text-sm, 0.875rem);
+  color: var(--ds-muted, #4b5661);
+}
+.painel-links a {
+  color: var(--ds-sage-ink, #2c5c4a);
+  text-decoration: underline;
+}

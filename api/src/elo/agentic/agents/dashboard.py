@@ -78,7 +78,7 @@ def build(checkins: list[dict[str, Any]], camera_sessions: list[dict[str, Any]],
 
     def slot(d: date) -> dict[str, Any]:
         return acc.setdefault(d, {
-            "cam": 0, "man": 0, "records": 0, "objs": [], "did": None, "pain": None, "fat": None, "cks": [],
+            "cam": 0, "man": 0, "sim": 0, "sim_records": 0, "records": 0, "objs": [], "did": None, "pain": None, "fat": None, "cks": [],
             "cs": {"count": 0, "cycles_accepted": 0, "cycles_rejected": 0, "refs": []},
             "watch": None, "alerts": [], "practiced": False})
 
@@ -90,21 +90,29 @@ def build(checkins: list[dict[str, Any]], camera_sessions: list[dict[str, Any]],
         a = slot(d)
         a["cks"].append(ck["record_id"])
         c = (ck.get("data") or {}).get("checkin") or {}
+        pr = _practice_of(ck)
+        simulated = bool(pr) and pr.get("source") == "simulation"
         did = c.get("did_activity")
-        if did in _DID_RANK and (a["did"] is None or _DID_RANK[did] > _DID_RANK[a["did"]]):
-            a["did"] = did
-        if did in ("sim", "parcial"):
-            a["practiced"] = True
+        # relato baseado em dados simulados não conta como prática feita (nem para aderência)
+        if not simulated:
+            if did in _DID_RANK and (a["did"] is None or _DID_RANK[did] > _DID_RANK[a["did"]]):
+                a["did"] = did
+            if did in ("sim", "parcial"):
+                a["practiced"] = True
         pain = c.get("pain")
         if isinstance(pain, int) and not isinstance(pain, bool) and (a["pain"] is None or pain > a["pain"]):
             a["pain"] = pain
         fat = c.get("fatigue")
         if fat in FATIGUE and (a["fat"] is None or FATIGUE.index(fat) > FATIGUE.index(a["fat"])):
             a["fat"] = fat
-        pr = _practice_of(ck)
         if not pr:
             continue
         total = pr["sets"] * pr["reps"]
+        if simulated:
+            # simulação: só aparece como "simuladas"; fora de camera_reps/manual_reps, dos totais e dos objetos
+            a["sim"] += total
+            a["sim_records"] += 1
+            continue
         a["cam" if pr["source"] == "camera" else "man"] += total
         a["records"] += 1
         if total > 0:
@@ -166,7 +174,8 @@ def build(checkins: list[dict[str, Any]], camera_sessions: list[dict[str, Any]],
         has = bool(a["cks"] or a["cs"]["count"] or a["watch"] is not None or a["alerts"])
         day_list.append({
             "date": d.isoformat(),
-            "practice": {"camera_reps": a["cam"], "manual_reps": a["man"], "records": a["records"], "objects": a["objs"]},
+            "practice": {"camera_reps": a["cam"], "manual_reps": a["man"], "simulated_reps": a["sim"],
+                         "simulated_records": a["sim_records"], "records": a["records"], "objects": a["objs"]},
             "did_activity": a["did"], "pain_max": a["pain"], "fatigue_max": a["fat"], "checkin_ids": a["cks"],
             "camera_sessions": a["cs"], "watch_active_seconds": a["watch"], "alerts": a["alerts"], "has_data": has,
         })
@@ -200,5 +209,5 @@ def build(checkins: list[dict[str, Any]], camera_sessions: list[dict[str, Any]],
 
 
 def slot_empty() -> dict[str, Any]:
-    return {"cam": 0, "man": 0, "records": 0, "objs": [], "did": None, "pain": None, "fat": None, "cks": [],
+    return {"cam": 0, "man": 0, "sim": 0, "sim_records": 0, "records": 0, "objs": [], "did": None, "pain": None, "fat": None, "cks": [],
             "cs": {"count": 0, "cycles_accepted": 0, "cycles_rejected": 0, "refs": []}, "watch": None, "alerts": [], "practiced": False}

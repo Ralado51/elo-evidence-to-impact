@@ -104,3 +104,14 @@ body.ag { max-width: 46rem; margin: 0 auto; padding: 1.25rem; font-family: "Inte
 .ag .sw-board p { margin: 0; }
 .ag .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ag .tag.ok { background: #e3efe9; color: #2c5c4a; }
+
+/* ---------- Entre sessões: cabeçalho do paciente, ponto de atenção, transparência técnica ---------- */
+.ag .tag.sel { background: #1c242b; color: #fff; font-size: .8rem; font-weight: 700; padding: .1rem .6rem; vertical-align: middle; }
+.ag .attn-list { list-style: none; margin: .3rem 0 .8rem; padding: 0; }
+.ag .attn-item { margin: .35rem 0; }
+.ag .attn-state { display: inline-flex; align-items: center; gap: .3rem; margin-right: .4rem; }
+.ag details.tech > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.ag details.tech .tech-sec { margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid #e3e1db; }
+.ag details.tech .tech-sec h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.ag #pageLinks { margin: 0 0 .5rem; gap: .25rem 1rem; }
+.ag .card h2 { background: transparent; }

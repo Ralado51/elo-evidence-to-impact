@@ -22,7 +22,9 @@ import { createContextStore } from "./context_store.mjs";
 import { createFeedback } from "./feedback.mjs";
 import { loadCatalogs, instrumentEntries, instrumentFromSelection, instrumentViolations, doseViolations, buildItem, createDomainRegistry, goalTargetSpec, buildGoalTarget, goalTargetViolations, FIELD_FOR_PATH } from "./domain_fields.mjs";
 import { eloIcon } from "./ds/icons.mjs";
+import { applyDefaultFormDates } from "./default_dates.mjs";
 import { participantLabels } from "./participant_label.mjs";
+import { readSession as readSharedSession, writeSession as writeSharedSession, resolveActivePid, writeActivePid, syncPidLinks } from "./therapist_session.mjs";
 import { applyI18n, initI18n, t, tm, lref, bindText, label, unitLabel, formatDate, formatDateTime, formatDateTimeBrt, formatIsoDate } from "./i18n.mjs";
 import {
   canPublishEvolution,
@@ -36,19 +38,7 @@ import {
   getPublishableSummaryItems,
 } from "./therapist_model.mjs";
 
-const SESSION_STORAGE_KEY = "elo_v3_therapist_session";
-
 const CONTEXT_STORAGE_KEY = "elo_v3_therapist_ctx";
-
-function readStoredContext() {
-  try {
-    const parsed = JSON.parse(window.sessionStorage.getItem(CONTEXT_STORAGE_KEY) || "null");
-    if (parsed && typeof parsed.participantId === "string" && parsed.participantId) return parsed;
-  } catch {
-    // Ignore storage read errors.
-  }
-  return null;
-}
 
 function writeStoredContext(ctx) {
   try {
@@ -69,31 +59,9 @@ const PROTECTED_HASHES = new Set([
   "#sec-timeline",
 ]);
 
-function readStoredSession() {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.token === "string" && parsed.token.length > 0) {
-      return parsed;
-    }
-  } catch {
-    // Ignore storage read errors.
-  }
-  return null;
-}
-
-function writeStoredSession(session) {
-  try {
-    if (session) {
-      window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-    } else {
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage write errors.
-  }
-}
+// One therapist session for portal, Entre sessões and Painel (therapist_session.mjs).
+const readStoredSession = () => readSharedSession();
+const writeStoredSession = (session) => writeSharedSession(session);
 
 function el(id) {
   return document.getElementById(id);
@@ -124,6 +92,7 @@ function clearElement(node) {
 }
 
 export function initTherapistApp() {
+  applyDefaultFormDates(document); // assessment date = today; prescription = today .. today + 27 days (America/Sao_Paulo)
   const state = {
     session: readStoredSession(),
     participantId: "",
@@ -445,6 +414,7 @@ export function initTherapistApp() {
         el(fid)?.reset();
       }
       applyI18n(); // reset restores the markup defaults: translate them again
+      paintParticipantStatus(); // ...which includes the list status line: repaint it from the loaded list, never the "sign in" default
       const link = el("invite-link");
       if (link) link.value = "";
     }
@@ -475,6 +445,8 @@ export function initTherapistApp() {
         : null
     );
     highlightSelectedParticipant();
+    writeActivePid(participantId); // shared with Entre sessões and Painel
+    syncPidLinks(document, participantId);
   }
 
   // --- Participant list (read-only index view) ---
@@ -516,8 +488,12 @@ export function initTherapistApp() {
   function paintParticipantStatus() {
     const status = el("participant-list-status");
     const v = state.listView;
-    if (!state.session?.token || !v) {
+    if (!state.session?.token) {
       status.textContent = t("th.js.list_signin");
+      return;
+    }
+    if (!v) {
+      status.textContent = t("th.js.list_loading"); // signed in, list not here yet: never ask to sign in again
       return;
     }
     status.textContent = v.items.length
@@ -535,6 +511,7 @@ export function initTherapistApp() {
       return [];
     }
     const op = ctxStore.begin("list", { level: "principal" });
+    if (!state.listView) paintParticipantStatus();
     try {
       const res = await client.listParticipants(q, { signal: op.signal });
       if (!op.isCurrent()) return [];
@@ -556,12 +533,9 @@ export function initTherapistApp() {
     const items = await refreshParticipantList("");
     if (!rop.isCurrent()) { rop.done(); return; }
     rop.done();
-    const ctx = readStoredContext();
-    if (!ctx || ctx.therapistId !== (state.session?.principal?.id || "")) {
-      writeStoredContext(null);
-      return;
-    }
-    const hit = items.find((it) => it.participant_id === ctx.participantId);
+    // ?pid= (stored) > shared active patient > the portal's own context; the id must belong to this therapist's list.
+    const wanted = resolveActivePid(window.location.search);
+    const hit = items.find((it) => it.participant_id === wanted);
     if (!hit) {
       writeStoredContext(null);
       return;
@@ -1792,6 +1766,7 @@ export function initTherapistApp() {
   });
   updateSessionBar();
   updatePublishGates();
+  syncPidLinks(document, resolveActivePid(window.location.search));
   if (state.session?.token) {
     syncRetention();
     restoreContext();

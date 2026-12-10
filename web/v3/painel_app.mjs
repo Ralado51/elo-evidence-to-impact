@@ -6,6 +6,7 @@
  */
 
 import { participantLabels } from "./participant_label.mjs";
+import { readSession as readSharedSession, writeSession as writeSharedSession, resolveActivePid, writeActivePid, syncPidLinks } from "./therapist_session.mjs";
 import { announce } from "./a11y.mjs";
 import { eloIcon } from "./ds/icons.mjs";
 import { createV3Client } from "./api_client.mjs";
@@ -30,29 +31,15 @@ import {
   proposalFromFact,
 } from "./painel_model.mjs";
 
-const SESSION_KEY = "elo_v3_therapist_session";
 const RECENTS_KEY = "elo_v3_painel_recents";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const $ = (id) => document.getElementById(id);
 const state = { session: null, client: null, patient: null };
 
-function readSession() {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveSession(s) {
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
-  } catch {
-    /* storage is a convenience only */
-  }
-}
+// One therapist session for portal, Entre sessões and Painel (therapist_session.mjs).
+const readSession = () => readSharedSession();
+const saveSession = (s) => writeSharedSession(s);
 
 function readRecents() {
   try {
@@ -412,6 +399,8 @@ async function openPatient(participantId) {
     $("verify-output").hidden = true;
     $("paciente").hidden = false;
     setCaseNav(true);
+    writeActivePid(id); // shared with the portal and Entre sessões
+    syncPidLinks(document, id);
     showSection("sec-resumo"); // etapa seguinte do fluxo: o menu mostra só a seção escolhida
     rememberPatient(id, alias);
     renderRecents();
@@ -448,8 +437,11 @@ function afterSignin() {
   setSignedIn(true);
   renderRecents();
   announce(tm("pn.js.signed_in"));
-  const param = new URLSearchParams(window.location.search).get("participant");
-  if (param) openPatient(param);
+  // ?participant= (old) or ?pid= / the shared active patient: the same patient as in the portal and Entre sessões.
+  const explicit = new URLSearchParams(window.location.search).get("participant");
+  const shared = explicit ? "" : resolveActivePid(window.location.search);
+  if (explicit) openPatient(explicit);
+  else if (/^p_[A-Za-z0-9-]{8,64}$/.test(shared)) openPatient(shared);
 }
 
 // FIX-43: logout empties every patient-bound surface (not only hides it) and the participant identification.
@@ -479,11 +471,7 @@ function signOut() {
   ctxStore.reset("logout"); // logout is a context boundary
   state.session = null;
   state.patient = null;
-  try {
-    window.sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
+  writeSharedSession(null);
   clearPatientSurfaces();
   $("paciente").hidden = true;
   setSignedIn(false);
@@ -505,6 +493,7 @@ function init() {
     openPatient($("participant-id").value);
   });
   $("btn-signout").addEventListener("click", signOut);
+  syncPidLinks(document, resolveActivePid(window.location.search));
   $("btn-verify-true").addEventListener("click", () => runVerify("faithful"));
   $("btn-verify-false").addEventListener("click", () => runVerify("exaggerated"));
   const stored = readSession();

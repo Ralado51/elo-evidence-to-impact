@@ -124,8 +124,8 @@ function objectsHtml(data) {
 
 function tableHtml(days) {
   return `<details class="dh-table"><summary>Ver como tabela</summary>
-<div class="dh-table-scroll"><table><caption class="vh">Painel da paciente por dia, últimos ${days.length} dias</caption><thead><tr><th scope="col">Data</th><th scope="col">Câmera (repetições)</th><th scope="col">Anotado (repetições)</th><th scope="col">Fez</th><th scope="col">Desconforto</th><th scope="col">Objeto</th><th scope="col">Alerta</th></tr></thead><tbody>
-${tableRows(days).map((r) => `<tr><th scope="row">${esc(r.date)}</th><td>${esc(r.camera)}</td><td>${esc(r.manual)}</td><td>${esc(r.did)}</td><td>${esc(r.pain)}</td><td>${esc(r.object)}</td><td>${esc(r.alert)}</td></tr>`).join("")}
+<div class="dh-table-scroll"><table><caption class="vh">Painel da paciente por dia, últimos ${days.length} dias</caption><thead><tr><th scope="col">Data</th><th scope="col">Câmera (Minha rotina, repetições)</th><th scope="col">Anotado (repetições)</th><th scope="col">Simuladas (fora dos totais)</th><th scope="col">Sessões do modo completo</th><th scope="col">Fez</th><th scope="col">Desconforto</th><th scope="col">Objeto</th><th scope="col">Alerta</th></tr></thead><tbody>
+${tableRows(days).map((r) => `<tr><th scope="row">${esc(r.date)}</th><td>${esc(r.camera)}</td><td>${esc(r.manual)}</td><td>${esc(r.simulated)}</td><td>${esc(r.sessions)}</td><td>${esc(r.did)}</td><td>${esc(r.pain)}</td><td>${esc(r.object)}</td><td>${esc(r.alert)}</td></tr>`).join("")}
 </tbody></table></div></details>`;
 }
 
@@ -147,7 +147,7 @@ export function renderDashboard(root, data, { onAlert } = {}) {
 <h3 class="dh-window" id="dh-h-charts">${esc(chartsWindowTitle(data))}</h3>
 <div class="dh-wrap" role="group" aria-labelledby="dh-h-charts">
 <section aria-labelledby="dh-h-reps" class="dh-sec"><h4 id="dh-h-reps">Repetições por dia</h4>
-<ul class="dh-legend"><li><span class="dh-sw dh-sw-camera" aria-hidden="true"></span>Câmera</li><li><span class="dh-sw dh-sw-manual" aria-hidden="true"></span>Anotado pela paciente</li>${repsPerSession(data) ? `<li data-ref-legend="" hidden="hidden"><span class="dh-sw-ref" aria-hidden="true"></span>${esc(repsReferenceText(data))}</li>` : ""}</ul>
+<ul class="dh-legend"><li><span class="dh-sw dh-sw-camera" aria-hidden="true"></span>Câmera (Minha rotina)</li><li><span class="dh-sw dh-sw-manual" aria-hidden="true"></span>Anotado pela paciente</li>${repsPerSession(data) ? `<li data-ref-legend="" hidden="hidden"><span class="dh-sw-ref" aria-hidden="true"></span>${esc(repsReferenceText(data))}</li>` : ""}</ul>
 <div class="dh-chart" data-slot="reps"></div></section>
 <section aria-labelledby="dh-h-pain" class="dh-sec"><h4 id="dh-h-pain">Desconforto relatado (0 a 10)</h4><div class="dh-chart" data-slot="pain"></div>
 <p class="dh-muted">A linha se interrompe nos dias sem check-in.</p></section>

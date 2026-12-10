@@ -13,13 +13,26 @@
 <style> body.ag { max-width: 60rem; } </style>
 </head>
 <body class="ag">
-<p><a class="back" href="therapist.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Portal da terapeuta</a></p>
+<nav class="row" aria-label="Telas da terapeuta" id="pageLinks">
+  <a class="back" data-pid-link href="therapist.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Portal da terapeuta</a>
+  <a data-pid-link href="painel.html">Painel do caso</a>
+  <button type="button" class="secondary" id="btnSignout" hidden>Sair</button>
+</nav>
 <h1>Entre sessões</h1>
 <p class="muted">O que aconteceu desde a última sessão: relatos, relógio, encaminhamentos e o que cada agente fez. Dados sintéticos. Decisão clínica é sempre da terapeuta.</p>
 
-<div id="nologin" class="card warn" hidden>
-  <p>Entre primeiro pelo <a href="therapist.html">portal da terapeuta</a>. Depois volte para esta página.</p>
-</div>
+<section id="signin" class="card" hidden aria-labelledby="signinTitle">
+  <h2 id="signinTitle">Entrar como terapeuta</h2>
+  <p class="muted">Use as credenciais sintéticas de demonstração. A mesma entrada vale no portal da terapeuta e no painel, nesta janela.</p>
+  <form id="form-signin" novalidate>
+    <div class="row">
+      <div><label for="signin-username"><strong>Usuário</strong></label><br><input id="signin-username" name="username" type="text" autocomplete="username" required></div>
+      <div><label for="signin-password"><strong>Senha</strong></label><br><input id="signin-password" name="password" type="password" autocomplete="current-password" required></div>
+      <button type="submit" id="btn-signin">Entrar</button>
+    </div>
+    <p id="signinError" class="muted" role="alert" hidden></p>
+  </form>
+</section>
 
 <section id="app" hidden>
   <div class="card" id="clinicCard">
@@ -28,14 +41,23 @@
     <div id="clinic"><p class="muted">Carregando…</p></div>
   </div>
 
-  <div class="card row">
-    <label for="who"><strong>Participante</strong></label>
-    <select id="who" style="max-width:24rem"></select>
-    <span class="muted" id="updated"></span>
+  <div class="card" id="headCard">
+    <h2 id="dashTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span> <span id="patientName">Paciente</span> <span class="tag sel" id="selTag">Selecionado</span></h2>
+    <div class="row">
+      <label for="who"><strong>Trocar de paciente</strong></label>
+      <select id="who" style="max-width:24rem"></select>
+      <span class="muted" id="updated"></span>
+    </div>
+  </div>
+
+  <div class="card warn" id="attnCard" hidden aria-labelledby="attnTitle">
+    <h2 id="attnTitle"><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Ponto de atenção</h2>
+    <ul class="attn-list" id="attn"></ul>
+    <button type="button" class="secondary" id="attnBtn">Ver evidências</button>
   </div>
 
   <div class="card" id="dashCard">
-    <h2 id="dashTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span> Painel da paciente</h2>
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span> Painel da paciente</h2>
     <p class="muted">Origem dos números: registros do dia a dia (Minha rotina e check-ins), câmera e relógio. O gráfico mostra o que aconteceu; quem interpreta é você. Horários em horário de Brasília.</p>
     <div id="dash"><p class="muted">Carregando…</p></div>
   </div>
@@ -61,54 +83,59 @@
     <div id="progress"><p class="muted">Carregando…</p></div>
   </div>
 
-  <div class="card" id="swarmCard">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Enxame de agentes</h2>
-    <p class="muted">Cada agente acorda com um evento, publica achados com evidência no quadro e pode acordar outros. Muitos agentes, um só portão: tudo passa pelo Safety Engine e a decisão é sua.</p>
-    <h3 class="sw-h">Agentes</h3>
-    <div id="swAgents" class="sw-agents"></div>
-    <h3 class="sw-h">Cadeias recentes</h3>
-    <div id="swChains"><p class="muted">Nenhum evento ainda.</p></div>
-    <h3 class="sw-h">Quadro</h3>
-    <div id="swBoard"><p class="muted">Quadro vazio.</p></div>
-  </div>
-
   <div class="card" id="escCard">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Encaminhamentos do acompanhamento</h2>
+    <h2 id="escTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Encaminhamentos do acompanhamento</h2>
     <div id="esc"><p class="muted">Nenhum.</p></div>
   </div>
 
-  <div class="card">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.camera" data-icon-size="sm"></span> Câmera</h2>
+  <details class="card tech" id="techDetails">
+    <summary><strong>Transparência técnica (agentes, eventos e trilha)</strong></summary>
+    <p class="muted">Como o enxame de agentes chegou ao que está acima: eventos, quadro, câmera, relógio, check-ins brutos, trilha de execução e o Safety Engine. É material de conferência; a decisão clínica não depende de abrir isto.</p>
+  <div class="tech-sec" id="swarmCard">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Enxame de agentes</h3>
+    <p class="muted">Cada agente acorda com um evento, publica achados com evidência no quadro e pode acordar outros. Muitos agentes, um só portão: tudo passa pelo Safety Engine e a decisão é sua.</p>
+    <h4 class="sw-h">Agentes</h4>
+    <div id="swAgents" class="sw-agents"></div>
+    <h4 class="sw-h">Cadeias recentes</h4>
+    <div id="swChains"><p class="muted">Nenhum evento ainda.</p></div>
+    <h4 class="sw-h">Quadro</h4>
+    <div id="swBoard"><p class="muted">Quadro vazio.</p></div>
+  </div>
+
+  <div class="tech-sec">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="device.camera" data-icon-size="sm"></span> Câmera</h3>
     <div id="camera"><p class="muted">Sem sessões de câmera no período.</p></div>
   </div>
 
-  <div class="card">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.watch" data-icon-size="sm"></span> Relógio</h2>
+  <div class="tech-sec">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="device.watch" data-icon-size="sm"></span> Relógio</h3>
     <div id="watch"><p class="muted">Sem dados do relógio.</p></div>
     <p class="muted" id="watchLimits"></p>
   </div>
 
-  <div class="card">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.companion" data-icon-size="sm"></span> Check-ins do paciente</h2>
+  <div class="tech-sec">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="agent.companion" data-icon-size="sm"></span> Check-ins do paciente</h3>
     <p class="muted">Relato do paciente: é o que ele disse, não uma medição.</p>
     <table class="stack"><thead><tr><th>Quando</th><th>Atividade</th><th>Dor</th><th>Cansaço</th><th>Nota</th></tr></thead>
     <tbody id="checkins"><tr><td colspan="5" class="muted">Nenhum.</td></tr></tbody></table>
   </div>
 
-  <div class="card">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Trilha dos agentes</h2>
+  <div class="tech-sec">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Trilha dos agentes</h3>
     <p class="muted">Toda execução fica registrada: agente, versão, ação, nível de autonomia e decisão do Safety Engine.</p>
     <table class="stack"><thead><tr><th>Quando</th><th>Agente</th><th>Ação</th><th>Nível</th><th>Resultado</th></tr></thead>
     <tbody id="runs"><tr><td colspan="5" class="muted">Nenhuma.</td></tr></tbody></table>
   </div>
 
-  <div class="card">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.safety" data-icon-size="sm"></span> Testar o Safety Engine</h2>
+  <div class="tech-sec">
+    <h3><span class="elo-icon" aria-hidden="true" data-icon="agent.safety" data-icon-size="sm"></span> Testar o Safety Engine</h3>
     <p class="muted">Escreva uma frase como se fosse de um agente. Ela é avaliada pelas mesmas regras que bloqueiam rascunhos.</p>
     <div class="row"><input id="probe" style="flex:1;padding:.5rem;border-radius:4px;border:1px solid #c5ccd5" value="O paciente apresentou melhora funcional importante.">
     <button id="probeBtn" class="secondary">Avaliar</button></div>
     <p id="probeOut" aria-live="polite"></p>
   </div>
+
+  </details>
 
   <details class="card">
     <summary><strong>Política de autonomia (N0–N3)</strong></summary>
@@ -118,12 +145,13 @@
 </section>
 <script type="module" src="ds/icons.mjs"></script>
 <script type="module" src="entre-sessoes.mjs"></script>
+<script type="module" src="demo_prefill.mjs"></script>
 <script type="module">
   // Barra de abas do celular (≤ 720 px): a mesma da terapeuta, com "Entre sessões" ativa. Só aparece com a terapeuta logada nesta aba.
   import { mountStaticTabbar } from "./section_nav.mjs";
   import { THERAPIST_GROUPS } from "./nav_groups.mjs";
-  let loggedIn = false;
-  try { loggedIn = !!JSON.parse(sessionStorage.getItem("elo_v3_therapist_session") || "null")?.token; } catch {}
+  import { readSession } from "./therapist_session.mjs";
+  const loggedIn = !!readSession()?.token;
   mountStaticTabbar({
     groups: THERAPIST_GROUPS, activeId: "between", loggedIn, ariaFallback: "Abas do terapeuta",
     hrefOf: (g) => (g.href ? g.href : `therapist.html#${g.sections[0].id}`),

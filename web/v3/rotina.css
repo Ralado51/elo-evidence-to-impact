@@ -119,3 +119,6 @@ textarea#comment { width: 100%; font: inherit; padding: var(--ds-space-3); borde
 
 /* Foco programático em títulos: sem contorno visível (o foco continua para leitor de tela). */
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+
+.ro-history { margin: var(--ds-space-2) 0 0; padding: 0; list-style: none; font-size: var(--ds-text-sm); color: var(--ds-muted); }
+.ro-history li + li { margin-top: var(--ds-space-1); }

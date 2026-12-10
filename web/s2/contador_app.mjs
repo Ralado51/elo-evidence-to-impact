@@ -3,7 +3,7 @@
 // of the image is stored or sent. Only derived numbers (reps, duration, amplitude) remain.
 import { announce } from "../v3/a11y.mjs";
 import { initI18n, t, label, formatNumber } from "../v3/i18n.mjs";
-import { syntheticOpenness, summarize } from "./contador_model.mjs";
+import { syntheticOpenness, summarize, handoffPayload } from "./contador_model.mjs";
 
 const C = globalThis.EloCounter;
 const MP = { url: "./vendor/vision_bundle.mjs", wasm: "./vendor/wasm", model: "./vendor/hand_landmarker.task" };
@@ -28,6 +28,7 @@ if (RETURN_TO_ROTINA) {
 }
 
 let counter = C.createCounter(), events = [], mode = null; // "camera" | "demo" | null
+let runMode = null; // mode of the run that produced `events` (survives stop(); cleared by resetAll)
 let landmarker = null, HL = null, stream = null, raf = null, t0 = 0, wake = null;
 let calibrating = false, calValues = [], calEnd = 0;
 
@@ -106,7 +107,7 @@ function drawDemoHand(v) {
   ctx.fillStyle = "#9fd3bc"; ctx.fillRect(40, cv.height - 40 - frac * (cv.height - 80), cv.width - 80, frac * (cv.height - 80));
 }
 
-function resetAll() { counter.clear(); events = []; ui(null); renderResult(); }
+function resetAll() { counter.clear(); events = []; runMode = null; ui(null); renderResult(); }
 
 async function loadModel() {
   if (landmarker) return;
@@ -148,7 +149,7 @@ async function startCamera() {
     vid.srcObject = stream; await vid.play();
     cv.width = vid.videoWidth || 640; cv.height = vid.videoHeight || 480;
     try { if (navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); } catch { /* optional */ }
-    resetAll(); mode = "camera"; t0 = performance.now(); setRunning(true);
+    resetAll(); mode = runMode = "camera"; t0 = performance.now(); setRunning(true);
     say("ct.msg.on"); announce(t("ct.announce.on"));
     cameraLoop();
   } catch (e) {
@@ -159,7 +160,7 @@ async function startCamera() {
 }
 
 function startDemo() {
-  resetAll(); mode = "demo"; t0 = performance.now(); setRunning(true);
+  resetAll(); mode = runMode = "demo"; t0 = performance.now(); setRunning(true);
   say("ct.msg.demo");
   const tick = () => {
     if (mode !== "demo") return;
@@ -183,7 +184,7 @@ function stop() {
 
 $("btn-use-result").addEventListener("click", () => {
   const reps = summarize(events).reps;
-  try { sessionStorage.setItem(RESULT_KEY, JSON.stringify({ reps, at: new Date().toISOString(), source: "contador" })); } catch { /* storage unavailable: the result stays on screen */ }
+  try { sessionStorage.setItem(RESULT_KEY, JSON.stringify(handoffPayload(reps, runMode))); } catch { /* storage unavailable: the result stays on screen */ }
   location.href = ROTINA_URL;
 });
 btn.start.addEventListener("click", startCamera);

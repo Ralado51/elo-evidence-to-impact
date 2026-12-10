@@ -17,12 +17,12 @@ import { EventOutbox } from "./arq05/event_outbox.mjs";
 import { EventDispatcher } from "./arq05/event_dispatcher.mjs";
 import { SessionController } from "./arq05/session_controller.mjs";
 import {
-  COMMENT_MAX, DISCOMFORT_ANCHORS, SOURCE_LABELS, STATUS_TEXT, STOP_MESSAGE,
+  COMMENT_MAX, DISCOMFORT_ANCHORS, STATUS_TEXT, STOP_MESSAGE,
   activitiesFromPrescription, addCompletion, buildCompletion, buildPractice, checkinNote, OBJECT_CHOICES, OBJECT_OTHER_MAX,
   lastObjectFor, lastObjectStoreKey, normalizeObject, parseLastObjects, rememberObject, checkinPain, clampQuantity,
   completionsStoreKey, consumeCounterResult, demoSteps, didActivity, executionFor, formatTodayPt, greetingFor,
-  hasZeroRecordToday, initialQuantities, lastThreeDays, maxQuantity, needsStopNotice, newIntentId, paramsText,
-  goalTargetText, parseCompletions, planSummaryLine, pruneCompletions, statusForToday, validityText, weekdayShortPt,
+  hasZeroRecordToday, recordsForToday, initialQuantities, lastThreeDays, maxQuantity, needsStopNotice, newIntentId, paramsText,
+  goalTargetText, isCameraEdited, originText, parseCompletions, planSummaryLine, pruneCompletions, statusForToday, validityText, weekdayShortPt,
 } from "./rotina_model.mjs";
 import {
   DEMO_CHECKIN_TEXT, DEMO_STORE_KEY, DEMO_STRIP_TEXT, DEMO_SYNC_TEXT, buildDemoPlan, counterAppliedText, counterUrl, demoSession, isDemoSearch,
@@ -297,6 +297,13 @@ function readPendingActivity() {
   try { return sessionStorage.getItem(PENDING_KEY) || ""; } catch { return ""; }
 }
 
+/** "09:41" of an ISO instant, in the civil time zone of the app. */
+function timeOfDay(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+}
+
 const STATUS_CHIP = {
   a_fazer: () => `<span class="ds-badge">${icon("patient.play", { size: "xs" })}${STATUS_TEXT.a_fazer}</span>`,
   feita: () => `<span class="ds-badge ds-badge--ok">${STATUS_TEXT.feita}</span>`,
@@ -329,12 +336,17 @@ function renderRotina() {
   const cards = state.activities.map((a) => {
     const status = statusForToday(a.id, state.completions, now);
     const zero = status === "a_fazer" && hasZeroRecordToday(a.id, state.completions, now);
+    const history = recordsForToday(a.id, state.completions, now);
+    const histHtml = history.length
+      ? `<ul class="ro-history" data-history="true" aria-label="Registros de hoje">${history.map((c) => `<li data-origin="${esc(c.source)}">${esc(timeOfDay(c.at))} · ${esc(c.sets)} × ${esc(c.reps)} · ${esc(originText(c.source, { edited: c.edited, reps: c.sets * c.reps }))}</li>`).join("")}</ul>`
+      : "";
     const meta = [paramsText(a), a.frequency].filter(Boolean).map(esc).join(" · ");
     return `<li class="data-card ro-card" data-status="${status}">
 <h2 class="ro-card-title">${esc(a.name)}</h2>
 <p class="ro-params">${meta}</p>
 <p class="ro-status">${STATUS_CHIP[status]()}</p>
 ${zero ? `<p class="ro-hint">Hoje você registrou 0 repetições.</p>` : ""}
+${histHtml}
 <button class="btn btn-primary target" data-act="open" data-id="${esc(a.id)}" type="button">${icon("patient.play")}<span>${status === "a_fazer" ? "Abrir atividade" : "Ver atividade"}<span class="sr-only"> ${esc(a.name)}</span></span></button>
 </li>`;
   }).join("");
@@ -524,7 +536,7 @@ function openConcluir(activityId, counter, { navigate = true } = {}) {
   const a = activityById(activityId);
   if (!a) return;
   state.activityId = a.id;
-  const q = initialQuantities(a, counter ? counter.reps : null);
+  const q = initialQuantities(a, counter ? counter.reps : null, counter ? counter.source : "camera");
   state.draft = {
     id: newIntentId(a.id),
     activityId: a.id,
@@ -532,6 +544,7 @@ function openConcluir(activityId, counter, { navigate = true } = {}) {
     reps: q.reps,
     source: q.source,
     counterReps: counter ? counter.reps : null,
+    initial: { sets: q.sets, reps: q.reps },
     discomfort: null,
     comment: "",
     ...(state.session ? lastObjectFor(loadLastObjects(state.session.principal.id), a.id) : { object: null, objectOther: null }),
@@ -597,8 +610,10 @@ function renderConcluir() {
   if (!state.draft) { openConcluir(a.id, null, { navigate: false }); }
   const d = state.draft;
   const cameraNote = d.source === "camera"
-    ? `<div class="banner banner-info" data-counter-applied="true"><p><b>${esc(counterAppliedText(d.sets, d.reps))}</b> A câmera contou ${d.counterReps} ${d.counterReps === 1 ? "repetição" : "repetições"} (${SOURCE_LABELS.camera}). Confira e ajuste se precisar. Ela contou uma série; mude o número de séries se fez mais de uma.</p></div>`
-    : "";
+    ? `<div class="banner banner-info" data-counter-applied="true" data-origin="camera"><p><b>${esc(counterAppliedText(d.sets, d.reps))}</b> <span id="origin-text" data-origin-text="true">${esc(cameraLine(d))}</span>. Confira e ajuste se precisar. A contagem vale para uma série; mude o número de séries se fez mais de uma.</p></div>`
+    : d.source === "simulation"
+      ? `<div class="banner banner-warning" data-counter-applied="true" data-origin="simulation"><p><b>${esc(counterAppliedText(d.sets, d.reps))}</b> <span id="origin-text" data-origin-text="true">${esc(originText("simulation", { reps: d.counterReps }))}</span>. Estes números vêm da demonstração, não de uma contagem real. Confira e ajuste se precisar.</p></div>`
+      : "";
   $("concluir-body").innerHTML = `<p class="step-lead">${esc(a.name)}. Confira o que você fez. Você pode ajustar os números.</p>
 ${cameraNote}
 <form id="form-concluir" novalidate="">
@@ -621,6 +636,19 @@ ${scaleHtml(d.discomfort)}
 </form>`;
   $("discomfort-summary").textContent = discomfortSummary(d.discomfort);
   syncStopBanner();
+}
+
+function syncOrigin() {
+  const d = state.draft;
+  const el = $("origin-text");
+  if (!d || !el || d.source !== "camera") return;
+  el.textContent = cameraLine(d);
+}
+
+/** "Contado pela câmera: 5 repetições" or, after a manual change, "Contagem revisada por você (a câmera contou 5 repetições)". */
+function cameraLine(d) {
+  const counted = `${d.counterReps} ${d.counterReps === 1 ? "repetição" : "repetições"}`;
+  return isCameraEdited(d.source, d.initial, d.sets, d.reps) ? `${originText("camera", { edited: true })} (a câmera contou ${counted})` : `${originText("camera")}: ${counted}`;
 }
 
 function syncStopBanner() {
@@ -648,6 +676,7 @@ function setQuantity(field, raw, { explain = true } = {}) {
   } else {
     hint.textContent = `${prescribed ? `Máximo ${max} (o dobro do combinado, ${prescribed}).` : `Máximo ${max}.`}${prescribed ? ` Combinado: ${prescribed}.` : ""}`;
   }
+  syncOrigin();
 }
 
 document.addEventListener("input", (ev) => {
@@ -737,10 +766,11 @@ async function saveDraft() {
   announce("Salvando...");
   const at = d.at || (d.at = nowIso());
   const did = didActivity(d.sets, d.reps, a.sets, a.reps);
+  const edited = isCameraEdited(d.source, d.initial, d.sets, d.reps);
   const pid = state.session.principal.id;
   try {
     if (!d.steps.local) {
-      const record = buildCompletion({ id: d.id, activityId: a.id, at, sets: d.sets, reps: d.reps, discomfort: d.discomfort, source: d.source, did, object: d.object, objectOther: d.objectOther });
+      const record = buildCompletion({ id: d.id, activityId: a.id, at, sets: d.sets, reps: d.reps, discomfort: d.discomfort, source: d.source, edited, did, object: d.object, objectOther: d.objectOther });
       state.completions = saveCompletions(pid, addCompletion(state.completions, record));
       const chosen = normalizeObject(d.object, d.objectOther);
       if (chosen.object) saveLastObjects(pid, rememberObject(loadLastObjects(pid), a.id, chosen.object, chosen.objectOther));
@@ -755,13 +785,13 @@ async function saveDraft() {
         did_activity: did,
         pain: checkinPain(d.discomfort),
         fatigue: null,
-        practice: buildPractice({ activityId: a.id, activityName: a.name, sets: d.sets, reps: d.reps, source: d.source, object: d.object, objectOther: d.objectOther }),
-        note: checkinNote({ activityName: a.name, sets: d.sets, reps: d.reps, prescribedSets: a.sets, prescribedReps: a.reps, discomfort: d.discomfort, comment: d.comment, source: d.source, object: d.object, objectOther: d.objectOther }),
+        practice: buildPractice({ activityId: a.id, activityName: a.name, sets: d.sets, reps: d.reps, source: d.source, edited, object: d.object, objectOther: d.objectOther }),
+        note: checkinNote({ activityName: a.name, sets: d.sets, reps: d.reps, prescribedSets: a.sets, prescribedReps: a.reps, discomfort: d.discomfort, comment: d.comment, source: d.source, edited, object: d.object, objectOther: d.objectOther }),
       });
       d.steps.checkin = true;
     }
     d.saved = true;
-    state.done = { activityName: a.name, sets: d.sets, reps: d.reps, did, discomfort: d.discomfort, source: d.source, sync: d.outcome.sync, checkin: d.outcome.checkin };
+    state.done = { activityName: a.name, sets: d.sets, reps: d.reps, did, discomfort: d.discomfort, source: d.source, edited, sync: d.outcome.sync, checkin: d.outcome.checkin };
     try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
     go("pronto");
   } catch (e) {
@@ -816,7 +846,7 @@ ${needsStopNotice(r.discomfort) ? `<p class="ro-hint">Sem a autorização, sua t
 <div><dt>Atividade</dt><dd>${esc(r.activityName)}</dd></div>
 <div><dt>Você fez</dt><dd>${esc(quantity)}</dd></div>
 <div><dt>Desconforto</dt><dd>${r.discomfort === null ? "não informado" : `${r.discomfort} de 10`}</dd></div>
-<div><dt>Origem dos números</dt><dd>${esc(r.source === "camera" ? SOURCE_LABELS.camera : SOURCE_LABELS.manual)}</dd></div>
+<div><dt>Origem dos números</dt><dd>${esc(originText(r.source, { edited: r.edited, reps: r.sets * r.reps }))}</dd></div>
 </dl>
 ${sync}
 </section>

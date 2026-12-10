@@ -17,3 +17,12 @@ export function summarize(events) {
 }
 
 export const STATE_LABEL_PTBR = { waiting: "aguardando mão aberta", open: "mão aberta", closed: "mão fechada" };
+
+/**
+ * Hand-off written to sessionStorage["elo_counter_result"] for "Minha rotina".
+ * `source` is explicit: "camera" only for a real camera run; the synthetic demonstration run (and anything
+ * unknown) is "simulation", never "camera".
+ */
+export function handoffPayload(reps, runMode, now = new Date()) {
+  return { reps, at: now.toISOString(), source: runMode === "camera" ? "camera" : "simulation" };
+}

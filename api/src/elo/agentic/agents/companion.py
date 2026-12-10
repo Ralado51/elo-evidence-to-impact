@@ -26,7 +26,8 @@ EMERGENCY = re.compile(
 )
 PAIN_STOP, PAIN_WATCH = 7, 4
 OBJECTS = {"bola": "Bola", "colher": "Colher", "copo": "Copo", "outro": "Outro"}
-PRACTICE_SOURCES = ("camera", "manual")
+# "simulation" = contagem da demonstração (sem câmera): é aceita e guardada, mas o painel nunca a soma como prática real.
+PRACTICE_SOURCES = ("camera", "manual", "simulation")
 
 
 def _bounded_int(v: Any, lo: int, hi: int, name: str) -> int:
@@ -49,7 +50,7 @@ def validate_practice(raw: Any) -> dict[str, Any] | None:
         raise AgenticError("BAD_REQUEST", "practice deve ser objeto ou ausente.")
     source = raw.get("source")
     if source not in PRACTICE_SOURCES:
-        raise AgenticError("BAD_REQUEST", "practice.source deve ser camera ou manual.")
+        raise AgenticError("BAD_REQUEST", "practice.source deve ser camera, manual ou simulation.")
     obj = raw.get("object")
     if obj is not None and obj not in OBJECTS:
         raise AgenticError("BAD_REQUEST", "practice.object deve ser bola, colher, copo, outro ou nulo.")
@@ -60,13 +61,22 @@ def validate_practice(raw: Any) -> dict[str, Any] | None:
         if not isinstance(other, str) or len(other.strip()) > 40:
             raise AgenticError("BAD_REQUEST", "practice.object_other deve ter até 40 caracteres.")
         other = other.strip() or None
-    return {
+    edited = raw.get("edited")
+    if edited is not None:
+        if not isinstance(edited, bool):
+            raise AgenticError("BAD_REQUEST", "practice.edited deve ser booleano ou ausente.")
+        if edited and source != "camera":
+            raise AgenticError("BAD_REQUEST", "practice.edited só vale quando source é camera.")
+    out = {
         "activity_id": _bounded_text(raw.get("activity_id"), 1, 80, "activity_id"),
         "activity_name": _bounded_text(raw.get("activity_name"), 1, 120, "activity_name"),
         "sets": _bounded_int(raw.get("sets"), 0, 20, "sets"),
         "reps": _bounded_int(raw.get("reps"), 0, 500, "reps"),
         "source": source, "object": obj, "object_other": other,
     }
+    if edited is not None:
+        out["edited"] = edited  # contagem da câmera alterada à mão na tela concluir; a origem segue "camera"
+    return out
 
 
 def validate_checkin(body: dict[str, Any]) -> dict[str, Any]:

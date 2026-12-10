@@ -76,6 +76,10 @@ export function columns(n, left, right) {
 
 // ---------- dias ----------
 
+/** Repetições simuladas (demonstração, sem câmera): nunca entram em totalReps, nas barras nem nos totais. */
+export const simulatedReps = (day) => day?.practice?.simulated_reps || 0;
+export const camSessionsText = (c) => `Sessões do modo completo: ${c.count}, ${plural(c.cycles_accepted, "ciclo aceito", "ciclos aceitos")}`;
+
 export const totalReps = (day) => (day?.practice?.camera_reps || 0) + (day?.practice?.manual_reps || 0);
 
 /** Barras empilhadas: câmera na base, anotado em cima. Dia sem registro de prática não tem barra. */
@@ -130,13 +134,14 @@ export function dayParts(day) {
   const parts = [];
   const p = day.practice || {};
   const total = totalReps(day);
+  // Fontes separadas e rotuladas: a câmera de "Minha rotina", o que a paciente anotou, a simulação e as sessões do modo completo.
   if ((p.records || 0) > 0) {
-    parts.push(total === 0 ? "0 repetições" : `${plural(total, "repetição", "repetições")} (${p.camera_reps || 0} câmera, ${p.manual_reps || 0} anotadas)`);
+    if (total === 0) parts.push("0 repetições");
+    if (p.camera_reps) parts.push(`Câmera (Minha rotina): ${plural(p.camera_reps, "repetição", "repetições")}`);
+    if (p.manual_reps) parts.push(`Anotadas por você: ${plural(p.manual_reps, "repetição", "repetições")}`);
   }
-  if (day.camera_sessions?.count) {
-    const c = day.camera_sessions;
-    parts.push(`câmera: ${plural(c.cycles_accepted, "ciclo aceito", "ciclos aceitos")} em ${plural(c.count, "sessão", "sessões")}`);
-  }
+  if (simulatedReps(day) > 0) parts.push(`Simuladas (sem câmera, fora dos totais): ${plural(simulatedReps(day), "repetição", "repetições")}`);
+  if (day.camera_sessions?.count) parts.push(camSessionsText(day.camera_sessions));
   if (day.did_activity) parts.push(DID_TEXT[day.did_activity]);
   if (day.pain_max !== null && day.pain_max !== undefined) parts.push(`desconforto ${day.pain_max}`);
   const obj = objectsText(day);
@@ -204,6 +209,28 @@ export function objectBars(byObject) {
   return (byObject || []).map((o) => ({ ...o, pct: Math.round((o.reps_mean / max) * 1000) / 10, text: objectRowText(o) }));
 }
 
+// ---------- ponto de atenção ----------
+
+/**
+ * O que pede atenção, em texto simples: encaminhamentos ABERTOS e achados do sentinela (já sem duplicar o par achado + encaminhamento).
+ * Encaminhamento já revisado é histórico, não atenção. Abertos primeiro, depois o mais recente.
+ */
+export function attentionItems(data, limit = 4) {
+  const seen = new Set();
+  const out = [];
+  for (const d of [...(data?.days || [])].reverse()) {
+    for (const a of d.alerts || []) {
+      if (seen.has(a.id)) continue;
+      const open = a.state === "aberto";
+      if (!open && a.kind !== "finding") continue;
+      seen.add(a.id);
+      out.push({ id: a.id, text: String(a.text || "").trim(), open, kind: a.kind, state: open ? "aberto" : "registrado", stateText: open ? "Encaminhamento aberto" : "Registrado pelo sentinela", date: d.date });
+    }
+  }
+  out.sort((x, y) => (Number(y.open) - Number(x.open)) || (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+  return out.slice(0, limit);
+}
+
 // ---------- relógio ----------
 
 export const watchMinutes = (day) => (day.watch_active_seconds === null || day.watch_active_seconds === undefined ? null : Math.round(day.watch_active_seconds / 6) / 10);
@@ -216,6 +243,8 @@ export function tableRows(days) {
     date: `${dayMonth(d.date)} (${weekdayShort(d.date)})`,
     camera: d.practice?.records ? String(d.practice.camera_reps) : "—",
     manual: d.practice?.records ? String(d.practice.manual_reps) : "—",
+    simulated: simulatedReps(d) > 0 ? String(simulatedReps(d)) : "—",
+    sessions: d.camera_sessions?.count ? camSessionsText(d.camera_sessions).replace("Sessões do modo completo: ", "") : "—",
     did: d.did_activity ? DID_TEXT[d.did_activity] : "sem registro",
     pain: d.pain_max === null || d.pain_max === undefined ? "—" : `${d.pain_max} de 10`,
     object: (d.practice?.objects || []).join(", ") || "—",

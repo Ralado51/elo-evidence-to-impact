@@ -1,14 +1,15 @@
 // Painel "Entre sessões" da terapeuta (/api/agentic/v1 + lista do console).
 import { iconSvg } from "./ds/icons.mjs";
-import { MAX_CONCURRENT, clinicRow, mapLimited, sortClinic } from "./dashboard_model.mjs";
+import { MAX_CONCURRENT, attentionItems, clinicRow, mapLimited, sortClinic } from "./dashboard_model.mjs";
+import { createV3Client } from "./api_client.mjs";
+import { readSession, writeSession, resolveActivePid, writeActivePid, syncPidLinks, pickDefaultPatient } from "./therapist_session.mjs";
 import { markClinicSelected, renderClinic, renderDashboard } from "./dashboard_view.mjs";
 import { participantLabels } from "./participant_label.mjs";
 import { windowText } from "./dashboard_model.mjs";
-const KEY = "elo_v3_therapist_session";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let session = null;
-try { session = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { session = null; }
+// A única sessão da terapeuta (a mesma do portal e do painel): therapist_session.mjs.
+let session = readSession();
 const BRT = "America/Sao_Paulo"; // todos os horários desta tela: horário de Brasília
 const fmt = (iso) => new Date(iso).toLocaleString("pt-BR", { timeZone: BRT, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -33,21 +34,36 @@ async function loadParticipants() {
   const { participants } = await call("/api/console/v1", "GET", "/participants");
   const sel = $("who");
   linked = participants;
-  fillSelector();
-  const saved = sessionStorage.getItem("elo_ag_who");
-  if (saved && participants.some((p) => p.participant_id === saved)) sel.value = saved;
+  // ?pid= (tem prioridade) ou o paciente já escolhido em outra tela; sem nenhum, a escolha padrão vem depois da lista "Seus pacientes".
+  const wanted = resolveActivePid(location.search);
+  fillSelector(wanted && participants.some((p) => p.participant_id === wanted) ? wanted : "");
   if (!participants.length) sel.innerHTML = '<option value="">Nenhum participante vinculado</option>';
 }
 
 // Origem do "sem dados": só o que a visão da clínica já mediu (desconhecido não é rotulado).
 const hasDataById = new Map();
 const labelMap = () => participantLabels(linked, { hasData: (id) => (hasDataById.has(id) ? hasDataById.get(id) : undefined) });
-function fillSelector() {
+function fillSelector(prefer = "") {
   const sel = $("who");
-  const keep = sel.value;
+  const keep = prefer || sel.value;
   const labels = labelMap();
-  sel.innerHTML = linked.map((p) => `<option value="${esc(p.participant_id)}">${esc(labels.get(p.participant_id))}</option>`).join("");
-  if (keep && linked.some((p) => p.participant_id === keep)) sel.value = keep;
+  const has = keep && linked.some((p) => p.participant_id === keep);
+  // Sem paciente escolhido o seletor mostra um convite, nunca um paciente qualquer (ou vazio) como se fosse a escolha.
+  sel.innerHTML = (has ? "" : '<option value="">Escolha um paciente</option>') + linked.map((p) => `<option value="${esc(p.participant_id)}">${esc(labels.get(p.participant_id))}</option>`).join("");
+  if (has) sel.value = keep;
+  paintHead();
+}
+function paintHead() {
+  const pid = $("who").value;
+  $("patientName").textContent = pid ? (labelMap().get(pid) || "Paciente") : "Nenhum paciente escolhido";
+  $("selTag").hidden = !pid;
+}
+
+/** Escolhe o paciente (lista, seletor, ?pid ou padrão): grava a chave compartilhada e atualiza os links entre as telas. */
+function choose(id) {
+  fillSelector(id); // reconstrói o seletor sem o convite "Escolha um paciente"
+  writeActivePid(id);
+  syncPidLinks(document, id);
 }
 
 // ---------- painel da paciente e visão da clínica ----------
@@ -69,6 +85,7 @@ async function renderDash(pid_) {
     const data = await ag("GET", `/participants/${pid_}/dashboard?days=14`);
     if (encodeURIComponent($("who").value) !== pid_) return; // a seleção mudou durante a chamada
     $("dash").removeAttribute("aria-busy");
+    renderAttention(data);
     const key = pid_ + JSON.stringify(data);
     if (key === dashKey) return; // nada mudou: não redesenha (preserva foco e tooltip)
     dashKey = key;
@@ -77,6 +94,13 @@ async function renderDash(pid_) {
     dashKey = "";
     if (encodeURIComponent($("who").value) === pid_) { $("dash").removeAttribute("aria-busy"); $("dash").innerHTML = '<p class="muted">Painel indisponível no momento.</p>'; }
   }
+}
+
+// Ponto de atenção: só o que pede uma decisão (encaminhamento aberto) ou foi achado pelo sentinela. Texto simples, estado com ícone + texto.
+function renderAttention(data) {
+  const items = attentionItems(data);
+  $("attnCard").hidden = !items.length;
+  $("attn").innerHTML = items.map((a) => `<li class="attn-item" data-state="${esc(a.state)}"><span class="attn-state">${iconSvg(a.open ? "safety.alert" : "evidence.lookup", { size: "xs" })}<b>${esc(a.stateText)}</b></span> ${esc(a.text)}</li>`).join("");
 }
 
 let clinicBusy = false;
@@ -91,10 +115,12 @@ async function renderClinicCard() {
     fillSelector();
     const labels = labelMap();
     const rows = sortClinic(linked.map((p, i) => clinicRow({ ...p, label: labels.get(p.participant_id) }, results[i])));
+    // Sem paciente escolhido: o primeiro da ordem de atenção (alerta aberto, depois dados mais recentes), nunca um "sem dados" havendo outro com dados.
+    if (!$("who").value) { const first = pickDefaultPatient(rows); if (first) choose(first); }
     renderClinic(box, rows, {
       selectedId: $("who").value,
       onSelect: (id) => {
-        $("who").value = id;
+        choose(id);
         render().catch(() => {});
         scrollTo("dashCard");
         $("dashTitle").focus({ preventScroll: true });
@@ -112,13 +138,16 @@ function clearCards() {
   for (const id of ["checkins", "runs"]) { const n = $(id); n.innerHTML = '<tr><td colspan="5" class="muted">Carregando…</td></tr>'; n.setAttribute("aria-busy", "true"); }
   $("watchLimits").textContent = "";
   $("updated").textContent = "";
+  $("attnCard").hidden = true;
 }
 function cardsReady() { for (const id of [...CARDS, "checkins", "runs"]) $(id).removeAttribute("aria-busy"); }
 
 async function render() {
   const pid = $("who").value;
   if (!pid) return;
-  sessionStorage.setItem("elo_ag_who", pid);
+  writeActivePid(pid);
+  syncPidLinks(document, pid);
+  paintHead();
   const mine = ++renderSeq;
   const stale = () => mine !== renderSeq || $("who").value !== pid;
   if (pid !== shownPid) {
@@ -194,7 +223,7 @@ async function render() {
   await renderInsight(pid_, stale);
   if (stale()) return;
   cardsReady();
-  $("updated").textContent = `Atualizado ${new Date().toLocaleTimeString("pt-BR")}`;
+  $("updated").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { timeZone: BRT, hour: "2-digit", minute: "2-digit" })}`;
 }
 
 async function loadPolicy() {
@@ -203,16 +232,64 @@ async function loadPolicy() {
     `<tr><td>${esc(a)}</td><td><span class="tag">${esc(s.level)}</span></td><td>${esc(s.consent || "—")}</td></tr>`).join("");
 }
 
-if (!session?.token) { $("nologin").hidden = false; }
-else {
+// ---------- entrada e arranque ----------
+let started = false;
+function showSignin(message = "") {
+  $("app").hidden = true;
+  $("signin").hidden = false;
+  $("btnSignout").hidden = true;
+  document.documentElement.dataset.tabbar = "off";
+  const err = $("signinError");
+  err.textContent = message;
+  err.hidden = !message;
+}
+
+async function startApp() {
+  $("signin").hidden = true;
   $("app").hidden = false;
+  $("btnSignout").hidden = false;
+  document.documentElement.dataset.tabbar = "on";
+  syncPidLinks(document, resolveActivePid(location.search));
   loadPolicy().catch(() => {});
-  loadParticipants().then(() => { renderClinicCard().catch(() => {}); setInterval(() => renderClinicCard().catch(() => {}), 60000); return render(); }).catch((e) => {
-    if (e.status === 401) { $("app").hidden = true; $("nologin").hidden = false; }
-  });
-  $("who").onchange = render;
+  try {
+    await loadParticipants();
+    await renderClinicCard().catch(() => {}); // também escolhe o paciente padrão quando nenhum foi escolhido
+    if ($("who").value) await render();
+  } catch (e) {
+    if (e.status === 401) { writeSession(null); session = null; showSignin("Sua entrada expirou. Entre de novo."); return; }
+  }
+  if (started) return;
+  started = true;
+  $("who").onchange = () => { if ($("who").value) { choose($("who").value); markClinicSelected($("clinic"), $("who").value); render().catch(() => {}); } };
+  setInterval(() => renderClinicCard().catch(() => {}), 60000);
   setInterval(() => render().catch(() => {}), 10000);
 }
+
+$("form-signin").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const username = $("signin-username").value.trim();
+  const password = $("signin-password").value;
+  const err = $("signinError");
+  if (!username || !password) { err.textContent = "Digite o usuário e a senha."; err.hidden = false; return; }
+  $("btn-signin").disabled = true;
+  try {
+    const res = await createV3Client().loginTherapist(username, password);
+    session = { token: res.data.token, expires_at: res.data.expires_at, principal: res.data.principal };
+    writeSession(session);
+    $("signin-password").value = "";
+    await startApp();
+  } catch {
+    err.textContent = "Não foi possível entrar. Confira o usuário e a senha.";
+    err.hidden = false;
+  } finally {
+    $("btn-signin").disabled = false;
+  }
+});
+$("btnSignout").addEventListener("click", () => { writeSession(null); session = null; showSignin(); });
+$("attnBtn").addEventListener("click", () => { scrollTo("escCard"); $("escTitle").focus({ preventScroll: true }); });
+
+if (!session?.token) showSignin();
+else startApp();
 
 const KIND = { observado: "Observado", medido: "Medido", relatado: "Relatado pelo paciente", desconhecido: "Desconhecido", limitacao: "Limitação" };
 // "Aprovado" aqui é só a revisão de um rascunho dos agentes; não é resumo publicado (isso é outra etapa, no painel).

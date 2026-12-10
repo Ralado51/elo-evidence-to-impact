@@ -7,6 +7,7 @@
 //   - links que não começam com "#" (ex.: entre-sessoes.html) continuam links normais.
 // Modo de compatibilidade opt-in: ?secoes=todas mostra todas as seções como antes.
 
+import { readActivePid, withPid } from "./therapist_session.mjs";
 import { eloIcon } from "./ds/icons.mjs";
 
 // ---------- lógica pura (testada em web/tests/section_nav.test.mjs) ----------
@@ -125,7 +126,11 @@ export function buildTabbar({ groups, translate = fallbackTranslate, ariaKey = "
     for (const g of groups) {
       const { a } = items.get(g.id);
       a.hidden = visible[g.id] === false;
-      if (hrefs[g.id]) a.setAttribute("href", hrefs[g.id]);
+      if (hrefs[g.id]) {
+        const h = hrefs[g.id];
+        if (h.startsWith("#")) a.setAttribute("href", h);
+        else { a.setAttribute("href", withPid(h, readActivePid())); a.dataset.pidLink = ""; a.dataset.href0 = h; } // other pages carry the selected patient
+      }
       if (g.id === activeId) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
   }

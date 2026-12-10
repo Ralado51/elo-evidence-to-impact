@@ -28,7 +28,26 @@ export const DISCOMFORT_ANCHORS = Object.freeze({ 0: "sem dor", 5: "moderada", 1
 export const SOURCE_LABELS = Object.freeze({
   camera: "contadas pela câmera, no seu aparelho",
   manual: "informadas por você",
+  simulation: "dados simulados, sem câmera",
 });
+/** Origin of the numbers: "camera" (real camera), "simulation" (demonstration counter, no camera), "manual". */
+export const ORIGINS = Object.freeze(["camera", "simulation", "manual"]);
+export const normalizeOrigin = (source) => (source === "camera" || source === "simulation" ? source : "manual");
+
+/**
+ * User-facing origin text, same wording on the "concluir" screen, the "pronto" screen and the day history.
+ * camera → "Contado pela câmera"; camera edited by hand → "Contagem revisada por você";
+ * simulation → "Dados simulados (sem câmera): N repetições"; manual → "Informado por você".
+ */
+export function originText(source, { edited = false, reps = 0 } = {}) {
+  const origin = normalizeOrigin(source);
+  if (origin === "camera") return edited ? "Contagem revisada por você" : "Contado pela câmera";
+  if (origin === "simulation") {
+    const n = Math.max(toInt(reps), 0);
+    return `Dados simulados (sem câmera): ${n} ${n === 1 ? "repetição" : "repetições"}`;
+  }
+  return "Informado por você";
+}
 export const STOP_MESSAGE = "Pare a atividade agora e descanse. Sua terapeuta será avisada.";
 
 const toInt = (v) => {
@@ -178,8 +197,9 @@ const DID = new Set(["sim", "parcial", "nao"]);
  * Local completion record. "No record" and "record with 0 repetitions" are different things:
  * only the latter exists in the list (did === "nao", reps/sets === 0).
  */
-export function buildCompletion({ id, activityId, at, sets, reps, discomfort = null, source = "manual", did, object = null, objectOther = null, tz = TZ }) {
+export function buildCompletion({ id, activityId, at, sets, reps, discomfort = null, source = "manual", edited = false, did, object = null, objectOther = null, tz = TZ }) {
   const obj = normalizeObject(object, objectOther);
+  const origin = normalizeOrigin(source);
   return {
     id: String(id),
     activityId: String(activityId),
@@ -189,7 +209,8 @@ export function buildCompletion({ id, activityId, at, sets, reps, discomfort = n
     sets: toInt(sets),
     reps: toInt(reps),
     discomfort: discomfort === null || discomfort === undefined ? null : Math.min(Math.max(toInt(discomfort), 0), 10),
-    source: source === "camera" ? "camera" : "manual",
+    source: origin,
+    edited: origin === "camera" && edited === true,
     object: obj.object,
     objectOther: obj.objectOther,
   };
@@ -216,14 +237,17 @@ export function objectLabel(object, objectOther = null) {
  * `practice` field of the agentic check-in. Null when the numbers cannot satisfy the API limits
  * (sets 0..20, reps 0..500): the check-in is still sent, just without the practice block.
  */
-export function buildPractice({ activityId, activityName, sets, reps, source = "manual", object = null, objectOther = null }) {
+export function buildPractice({ activityId, activityName, sets, reps, source = "manual", edited = false, object = null, objectOther = null }) {
   const s = Math.max(toInt(sets), 0);
   const r = Math.max(toInt(reps), 0);
   const id = String(activityId || "").trim().slice(0, 80);
   const name = String(activityName || "").trim().slice(0, 120);
   if (!id || !name || s > 20 || r > 500) return null;
   const o = normalizeObject(object, objectOther);
-  return { activity_id: id, activity_name: name, sets: s, reps: r, source: source === "camera" ? "camera" : "manual", object: o.object, object_other: o.objectOther };
+  const origin = normalizeOrigin(source);
+  const practice = { activity_id: id, activity_name: name, sets: s, reps: r, source: origin, object: o.object, object_other: o.objectOther };
+  if (origin === "camera" && edited === true) practice.edited = true;
+  return practice;
 }
 
 // ---------- last object used per activity (sibling key, defensive parse) ----------
@@ -336,7 +360,7 @@ const clip = (text, max) => (text.length > max ? `${text.slice(0, Math.max(max -
  * Short, descriptive pt-BR note (≤ 280 chars) for the agentic check-in.
  * Never evaluates ("melhorou", "piorou"), never diagnoses; a zero report is worded "relatou não ter feito".
  */
-export function checkinNote({ activityName, sets, reps, prescribedSets, prescribedReps, discomfort = null, comment = "", source = "manual", object = null, objectOther = null }) {
+export function checkinNote({ activityName, sets, reps, prescribedSets, prescribedReps, discomfort = null, comment = "", source = "manual", edited = false, object = null, objectOther = null }) {
   const name = clip(String(activityName || "atividade").replace(/\s+/g, " ").trim() || "atividade", 40);
   const ds = Math.max(toInt(sets), 0);
   const dr = Math.max(toInt(reps), 0);
@@ -348,7 +372,14 @@ export function checkinNote({ activityName, sets, reps, prescribedSets, prescrib
     parts.push(`Relatou não ter feito a atividade ${name} hoje.${combined}`);
   } else {
     parts.push(`Atividade ${name}: ${ds} ${ds === 1 ? "série" : "séries"} de ${dr} ${dr === 1 ? "repetição" : "repetições"}.${combined}`);
-    parts.push(source === "camera" ? "Repetições contadas pela câmera, no aparelho." : "Quantidades informadas pela própria pessoa.");
+    const origin = normalizeOrigin(source);
+    parts.push(
+      origin === "camera"
+        ? (edited ? "Repetições contadas pela câmera e revisadas pela própria pessoa." : "Repetições contadas pela câmera, no aparelho.")
+        : origin === "simulation"
+          ? "Dados simulados, sem câmera."
+          : "Quantidades informadas pela própria pessoa."
+    );
   }
   const objText = objectLabel(object, objectOther);
   if (objText) parts.push(`Objeto: ${objText}.`);
@@ -373,6 +404,11 @@ export function needsStopNotice(discomfort) {
   return checkinPain(discomfort) !== null && discomfort >= DISCOMFORT_STOP_THRESHOLD;
 }
 
+/** True when a camera count was changed by hand (sets/reps differ from what the hand-off produced). Never for other origins. */
+export function isCameraEdited(source, initial, sets, reps) {
+  return source === "camera" && !!initial && (toInt(sets) !== toInt(initial.sets) || toInt(reps) !== toInt(initial.reps));
+}
+
 // ---------- camera hand-off (sessionStorage key elo_counter_result) ----------
 
 /** Parse + validate the contador hand-off. Invalid, malformed, future or older than 2 h → null. */
@@ -384,13 +420,15 @@ export function readCounterResult(raw, nowMs = Date.now()) {
   } catch {
     return null;
   }
-  if (!obj || typeof obj !== "object" || obj.source !== "contador") return null;
+  // `source` is explicit: "camera" | "simulation". The old generic "contador" marker does not say where the
+  // numbers came from, so it is rejected instead of being guessed (a simulation must never become "camera").
+  if (!obj || typeof obj !== "object" || (obj.source !== "camera" && obj.source !== "simulation")) return null;
   if (!Number.isInteger(obj.reps) || obj.reps < 0 || obj.reps > 999) return null;
   const at = typeof obj.at === "string" ? Date.parse(obj.at) : NaN;
   if (!Number.isFinite(at)) return null;
   const age = nowMs - at;
   if (age > COUNTER_MAX_AGE_MS || age < -5 * 60 * 1000) return null;
-  return { reps: obj.reps, at: obj.at, source: "contador" };
+  return { reps: obj.reps, at: obj.at, source: obj.source };
 }
 
 /** Read once: the key is always removed (even when invalid), and the valid result (or null) is returned. */
@@ -418,9 +456,9 @@ export function newIntentId(activityId, nowMs = Date.now(), rand = Math.random()
 }
 
 /** Quantities start from the prescription, or from the camera count (one run = one series). */
-export function initialQuantities(activity, counterReps = null) {
+export function initialQuantities(activity, counterReps = null, counterSource = "camera") {
   if (Number.isInteger(counterReps) && counterReps >= 0) {
-    return { sets: clampQuantity(1, activity?.sets), reps: clampQuantity(counterReps, activity?.reps), source: "camera" };
+    return { sets: clampQuantity(1, activity?.sets), reps: clampQuantity(counterReps, activity?.reps), source: counterSource === "simulation" ? "simulation" : "camera" };
   }
   return { sets: clampQuantity(activity?.sets ?? 1, activity?.sets), reps: clampQuantity(activity?.reps ?? 1, activity?.reps), source: "manual" };
 }

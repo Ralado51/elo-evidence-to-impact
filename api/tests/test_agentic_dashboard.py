@@ -85,7 +85,7 @@ def test_day_aggregation_and_best_did():
            _ck(0, "sim", 3, _pr(2, 6, "camera", "colher"), rid="b", fatigue="intenso"),
            _ck(0, "parcial", None, _pr(1, 10, "manual", "outro", "Pente"), rid="c")]
     d = _build(cks)["days"][-1]
-    assert d["practice"] == {"camera_reps": 12, "manual_reps": 10, "records": 3, "objects": ["Colher", "Pente"]}
+    assert d["practice"] == {"camera_reps": 12, "manual_reps": 10, "simulated_reps": 0, "simulated_records": 0, "records": 3, "objects": ["Colher", "Pente"]}
     assert d["did_activity"] == "sim" and d["pain_max"] == 6 and d["fatigue_max"] == "intenso"
     assert d["checkin_ids"] == ["a", "b", "c"] and d["has_data"]
 
@@ -204,3 +204,45 @@ def test_seed_supports_two_participants_and_remove_is_scoped(monkeypatch):
     seed.remove(store.db, other)
     assert store.records(other, "checkin") == []
     assert len(store.records(s["p1_id"], "checkin", limit=50)) >= 9
+
+
+# ---------- UX-01: origem "simulation" e campo "edited" ----------
+def test_simulation_source_is_accepted_and_kept():
+    out = companion.validate_checkin({"did_activity": "sim", "practice": {**PRACTICE, "source": "simulation"}})
+    assert out["practice"]["source"] == "simulation" and "edited" not in out["practice"]
+
+
+def test_edited_flag_is_optional_boolean_and_only_for_camera():
+    ok = companion.validate_checkin({"did_activity": "sim", "practice": {**PRACTICE, "edited": True}})
+    assert ok["practice"]["source"] == "camera" and ok["practice"]["edited"] is True
+    off = companion.validate_checkin({"did_activity": "sim", "practice": {**PRACTICE, "edited": False}})
+    assert off["practice"]["edited"] is False
+    for bad in ({"edited": "sim"}, {"edited": 1}, {"edited": True, "source": "manual"}, {"edited": True, "source": "simulation"}):
+        with pytest.raises(AgenticError) as e:
+            companion.validate_checkin({"did_activity": "sim", "practice": {**PRACTICE, **bad}})
+        assert e.value.code == "BAD_REQUEST" and "practice" in e.value.message
+
+
+def test_simulation_is_neither_camera_nor_manual_and_stays_out_of_totals_and_objects():
+    cks = [
+        _ck(0, practice=_pr(2, 6, "camera"), rid="a"),
+        _ck(0, practice=_pr(1, 5, "simulation"), rid="b", at=_utc(0, 16)),
+        _ck(1, practice=_pr(2, 10, "simulation"), rid="c"),
+    ]
+    out = _build(cks)
+    today = out["days"][-1]["practice"]
+    assert today["camera_reps"] == 12 and today["manual_reps"] == 0
+    assert today["simulated_reps"] == 5 and today["simulated_records"] == 1 and today["records"] == 1
+    yesterday = out["days"][-2]
+    assert yesterday["practice"]["simulated_reps"] == 20
+    assert yesterday["practice"]["camera_reps"] == 0 and yesterday["practice"]["manual_reps"] == 0
+    assert yesterday["has_data"] is True  # o registro existe e fica visível como "simuladas"
+    assert out["totals_7d"]["reps"] == 12
+    assert [b["object"] for b in out["by_object"]] == ["colher"] and out["by_object"][0]["reps_total"] == 12
+
+
+def test_simulation_alone_does_not_count_as_practiced_day():
+    out = _build([_ck(0, did="sim", practice=_pr(1, 5, "simulation"))])
+    assert out["totals_7d"] == {"reps": 0, "days_practiced": 0, "pain_max": None}
+    assert out["by_object"] == []
+    assert out["days"][-1]["did_activity"] is None
