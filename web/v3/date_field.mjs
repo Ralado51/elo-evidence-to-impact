@@ -10,6 +10,7 @@
 import { announce } from "./a11y.mjs";
 import { isCivilDate, isRangeInverted } from "./civil_date.mjs";
 import { tm } from "./i18n.mjs";
+import { revealAndFocus } from "./section_nav.mjs";
 import { setFieldError } from "./field_error.mjs";
 
 export { setFieldError };
@@ -37,7 +38,7 @@ export function validateDateFields(specs) {
     if (problem && !first) first = { input: spec.input, problem };
   }
   if (first) {
-    first.input.focus();
+    revealAndFocus(first.input); // mostra a seção do campo antes de focar (menu em abas)
     announce(first.problem, { politeness: "assertive" });
     return false;
   }

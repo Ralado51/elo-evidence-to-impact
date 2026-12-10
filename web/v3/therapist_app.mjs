@@ -11,6 +11,9 @@ import { announce } from "./a11y.mjs";
 import { createV3Client, V3ApiError } from "./api_client.mjs";
 import { createCommandController } from "./command_controller.mjs";
 import { hashCanonical } from "./canonical.mjs";
+import { initSectionNav, showSection, revealAndFocus } from "./section_nav.mjs";
+import "./banner_autohide.mjs";
+import { THERAPIST_GROUPS } from "./nav_groups.mjs";
 import { renderErrorTechnical } from "./ui_messages.mjs";
 import { validateDateFields } from "./date_field.mjs";
 import { setFieldError } from "./field_error.mjs";
@@ -18,7 +21,9 @@ import { violationFromApiError } from "./validation_registry.mjs";
 import { createContextStore } from "./context_store.mjs";
 import { createFeedback } from "./feedback.mjs";
 import { loadCatalogs, instrumentEntries, instrumentFromSelection, instrumentViolations, doseViolations, buildItem, createDomainRegistry, goalTargetSpec, buildGoalTarget, goalTargetViolations, FIELD_FOR_PATH } from "./domain_fields.mjs";
-import { applyI18n, initI18n, t, tm, lref, bindText, label, unitLabel, formatDate, formatDateTime, formatIsoDate } from "./i18n.mjs";
+import { eloIcon } from "./ds/icons.mjs";
+import { participantLabels } from "./participant_label.mjs";
+import { applyI18n, initI18n, t, tm, lref, bindText, label, unitLabel, formatDate, formatDateTime, formatDateTimeBrt, formatIsoDate } from "./i18n.mjs";
 import {
   canPublishEvolution,
   canPublishSummary,
@@ -159,6 +164,8 @@ export function initTherapistApp() {
   const successBanner = el("success-banner");
   const successBannerText = el("success-banner-text");
   const sessionSummary = el("session-summary");
+  const sessionShort = el("session-short");
+  const sessionBar = sessionSummary.closest(".session-bar");
   const participantSummary = el("active-participant-summary");
   const btnSignout = el("btn-signout");
   const btnPublishSummary = el("btn-publish-summary");
@@ -177,12 +184,10 @@ export function initTherapistApp() {
   function redirectToSignIn(reasonText, technical = "") {
     const msg = reasonText || describeApiError({ code: "UNAUTHENTICATED", status: 401 }).msg;
     showError("UNAUTHENTICATED", msg, technical);
-    if (window.location.hash !== "#sec-signin") {
-      window.location.hash = "#sec-signin";
-    }
+    showSection("sec-signin", { focus: false });
     const userInput = el("signin-username");
     if (userInput) {
-      userInput.focus();
+      revealAndFocus(userInput);
     }
   }
 
@@ -346,7 +351,7 @@ export function initTherapistApp() {
     const pid = state.participantId.trim();
     if (!pid) {
       showError("PARTICIPANT_REQUIRED", tm("th.js.need_participant"));
-      el("participant-alias")?.focus();
+      revealAndFocus(el("participant-alias"));
       return false;
     }
     return true;
@@ -360,9 +365,14 @@ export function initTherapistApp() {
       const org = p.org_id || t("enum.unknown");
       sessionSummary.textContent = t("th.js.session_bar", { id, role, org });
       btnSignout.hidden = false;
+      sessionShort.textContent = `${id} · ${state.participantAlias || (state.participantId ? state.participantId : t("th.js.short_none"))}`; // linha curta do celular (CSS)
+      sessionShort.hidden = false;
+      sessionBar.dataset.in = "true";
     } else {
       sessionSummary.textContent = t("th.js.session_required");
       btnSignout.hidden = true;
+      sessionShort.hidden = true;
+      delete sessionBar.dataset.in;
     }
 
     if (state.participantId) {
@@ -481,16 +491,17 @@ export function initTherapistApp() {
   function renderParticipantList(items) {
     const list = el("participant-list");
     clearElement(list);
+    const shown = participantLabels(items); // same alias twice: a short id suffix tells them apart
     for (const it of items) {
       const li = document.createElement("li");
       li.className = "data-card";
       li.dataset.participantId = it.participant_id;
-      appendParagraph(li, t("th.js.alias_side", { alias: it.alias, side: label("side", it.side) }));
+      appendParagraph(li, t("th.js.alias_side", { alias: shown.get(it.participant_id) || it.alias, side: label("side", it.side) }));
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-secondary target";
       btn.textContent = t("th.js.select");
-      btn.setAttribute("aria-label", t("th.js.select_aria", { alias: it.alias }));
+      btn.setAttribute("aria-label", t("th.js.select_aria", { alias: shown.get(it.participant_id) || it.alias }));
       btn.dataset.action = "select-participant";
       btn.addEventListener("click", () => {
         setActiveParticipant(it.participant_id, it.alias, it.care_link_id, it.side);
@@ -1033,7 +1044,7 @@ export function initTherapistApp() {
       );
       li.appendChild(badges);
 
-      appendParagraph(li, t("th.js.timeline_row", { when: formatDateTime(item.occurred_at), ref: item.ref }), "mono");
+      appendParagraph(li, t("th.js.timeline_row", { when: formatDateTimeBrt(item.occurred_at), ref: item.ref }), "mono");
       if (item.encounter) {
         appendParagraph(li, t("th.encounter.timeline", {
           modality: t(`th.encounter.modality.${item.encounter.modality}`),
@@ -1084,8 +1095,8 @@ export function initTherapistApp() {
     updateSessionBar();
     updatePublishGates();
     showSuccess(tm("th.js.signed_out"));
-    window.location.hash = "#sec-signin";
-    el("signin-username")?.focus();
+    showSection("sec-signin", { focus: false });
+    revealAndFocus(el("signin-username"));
   });
 
   // Step 1: Therapist sign-in
@@ -1119,6 +1130,7 @@ export function initTherapistApp() {
       });
       syncRetention();
       showSuccess(tm("th.js.signed_in", { id: res.data.principal.id }));
+      showSection("sec-participant"); // etapa seguinte do fluxo: o menu mostra só a seção escolhida
       restoreContext();
     } catch (err) {
       authOp.fail(err, handleApiError);
@@ -1235,7 +1247,7 @@ export function initTherapistApp() {
         copy.type = "button";
         copy.id = "btn-copy-invite";
         copy.className = "btn btn-secondary target";
-        copy.textContent = t("th.js.copy_link");
+        copy.append(eloIcon("action.copy", { size: "sm" }) ?? "", t("th.js.copy_link"));
         copy.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(input.value);
@@ -1294,7 +1306,7 @@ export function initTherapistApp() {
     const instrument = instrumentFromSelection(domainCatalogs.instruments, el("assessment-instrument-id").value);
     if (!instrument || instrumentViolations(domainCatalogs.instruments, instrument).length) {
       setFieldError(el("assessment-instrument-id"), tm("rule.instrument.registry_mismatch"));
-      el("assessment-instrument-id").focus();
+      revealAndFocus(el("assessment-instrument-id"));
       return;
     }
     const itemState = el("assessment-item-state").value;
@@ -1312,7 +1324,7 @@ export function initTherapistApp() {
       const input = el(FIELD_FOR_PATH[first.path.replace(/items\[\d+\]/, "items[0]")] || "assessment-item-value");
       const msg = tm(`rule.${first.rule}`, first.params);
       setFieldError(input, msg);
-      input.focus();
+      revealAndFocus(input);
       announce(msg, { politeness: "assertive" });
       return;
     }
@@ -1384,7 +1396,7 @@ export function initTherapistApp() {
       const input = el(FIELD_FOR_PATH[first.path]);
       const msg = tm(`rule.${first.rule}`, first.params);
       setFieldError(input, msg);
-      input.focus();
+      revealAndFocus(input);
       announce(msg, { politeness: "assertive" });
       return;
     }
@@ -1438,7 +1450,7 @@ export function initTherapistApp() {
       const first = doseProblems[0];
       const input = el(first.field);
       setFieldError(input, tm(`rule.${first.rule}`));
-      input.focus();
+      revealAndFocus(input);
       announce(tm(`rule.${first.rule}`), { politeness: "assertive" });
       return;
     }
@@ -1695,6 +1707,8 @@ export function initTherapistApp() {
   });
 
   initI18n();
+  // Menu como abas: só a seção escolhida fica na tela (?secoes=todas mostra todas).
+  initSectionNav({ nav: ".therapist-nav", isLoggedIn: () => !!state.session?.token, signinId: "sec-signin", workId: "sec-participant", requireLogin: true, groups: THERAPIST_GROUPS, translate: (k, p) => t(k, p), ariaKey: "tab.aria.therapist", ariaFallback: "Abas do terapeuta" });
   // GoalTargetField: kind drives value/unit availability; the unit is derived and read-only (A2-02).
   let domainReg = null;
   function domainRegistry() { return domainReg || (domainReg = createDomainRegistry(domainCatalogs)); }

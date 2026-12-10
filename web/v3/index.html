@@ -3,142 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Elo v3 — Base de Acessibilidade</title>
+  <title>Elo — Índice das telas</title>
   <link rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./base.css">
   <link rel="stylesheet" href="./ds/ds-tokens.css">
   <link rel="stylesheet" href="./ds/ds-components.css">
   <link rel="stylesheet" href="./ds/ds-shell.css">
+  <style>
+    .ix-groups { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+    .ix-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-space-3); }
+    .ix-list a { font-weight: 700; display: inline-flex; align-items: center; min-height: var(--ds-target, 48px); }
+    .ix-list p { margin: 0; color: var(--ds-muted); }
+  </style>
 </head>
 <body data-ds="workspace">
   <a class="skip-link target" href="#main">Pular para o conteúdo principal</a>
 
   <header class="elo-header">
     <div class="elo-shell">
-      <p class="elo-brand">Elo — Reabilitação Motora (v3)</p>
+      <p class="elo-brand"><a class="target" href="/" aria-label="Elo, voltar para a página inicial">Elo</a></p>
       <nav class="elo-nav" aria-label="Navegação principal">
-        <a class="target" href="#controles-exemplos">
-          <span class="elo-icon" aria-hidden="true">&#9881;</span>
-          <span>Controles</span>
-        </a>
-        <a class="target" href="#status-exemplos">
-          <span class="elo-icon" aria-hidden="true">&#9432;</span>
-          <span>Estados</span>
-        </a>
-        <a class="target" href="#formulario-exemplos">
-          <span class="elo-icon" aria-hidden="true">&#9998;</span>
-          <span>Formulário</span>
-        </a>
+        <a class="target" href="/"><span>Página inicial</span></a>
+        <a class="target" href="#paciente"><span>Paciente</span></a>
+        <a class="target" href="#terapeuta"><span>Terapeuta</span></a>
+        <a class="target" href="#sem-login"><span>Sem login</span></a>
       </nav>
     </div>
   </header>
 
   <main id="main" class="elo-shell" tabindex="-1">
-    <h1>Base acessível do cliente Elo v3</h1>
-
-    <section id="controles-exemplos" class="elo-card" aria-labelledby="sec-controles-titulo">
-      <h2 id="sec-controles-titulo">Controles rotulados e ampliados</h2>
-      <p class="elo-muted">
-        Demonstração sintética dos padrões de acessibilidade (ícone com rótulo visível, alvo mínimo de 48×48 px e foco visível).
-      </p>
-      <div class="elo-actions">
-        <button type="button" class="elo-btn-primary" id="btn-iniciar-demo">
-          <span class="elo-icon" aria-hidden="true">&#9654;</span>
-          <span>Iniciar exercício</span>
-        </button>
-        <button type="button" id="btn-parar-demo">
-          <span class="elo-icon" aria-hidden="true">&#9632;</span>
-          <span>Parar agora</span>
-        </button>
-        <a class="button" href="#status-exemplos">
-          <span class="elo-icon" aria-hidden="true">&#8595;</span>
-          <span>Ver estados</span>
-        </a>
-      </div>
-    </section>
-
-    <section id="status-exemplos" class="elo-card" aria-labelledby="sec-status-titulo">
-      <h2 id="sec-status-titulo">Estados com texto, ícone e cor</h2>
-      <h3>Variantes de retorno visual</h3>
-      <ul class="elo-status-list">
-        <li class="elo-status elo-status--info" data-status="info">
-          <span class="elo-icon" aria-hidden="true">&#8505;</span>
-          <span class="elo-status-label">Informação: ambiente sintético pronto para prática.</span>
-        </li>
-        <li class="elo-status elo-status--success" data-status="success">
-          <span class="elo-icon" aria-hidden="true">&#10003;</span>
-          <span class="elo-status-label">Concluído: relato da sessão registrado.</span>
-        </li>
-        <li class="elo-status elo-status--warning" data-status="warning">
-          <span class="elo-icon" aria-hidden="true">&#9888;</span>
-          <span class="elo-status-label">Atenção: câmera desativada; modo somente relato disponível.</span>
-        </li>
-        <li class="elo-status elo-status--error" data-status="error">
-          <span class="elo-icon" aria-hidden="true">&#10005;</span>
-          <span class="elo-status-label">Erro: não foi possível enviar o registro agora.</span>
-        </li>
-      </ul>
-    </section>
-
-    <section id="formulario-exemplos" class="elo-card" aria-labelledby="sec-form-titulo">
-      <h2 id="sec-form-titulo">Controles nativos de formulário</h2>
-      <form action="#main" method="get">
-        <div class="elo-field">
-          <label for="campo-identificador">Identificador sintético da prática</label>
-          <input id="campo-identificador" name="identificador" type="text" autocomplete="off">
-        </div>
-
-        <div class="elo-field">
-          <label for="campo-modo">Modo de prática</label>
-          <select id="campo-modo" name="modo">
-            <option value="report_only">Somente relato (sem câmera)</option>
-            <option value="camera">Com câmera</option>
-            <option value="simulation">Simulação sintética</option>
-          </select>
-        </div>
-
-        <fieldset>
-          <legend>Ajuda percebida na prática</legend>
-          <div class="elo-actions">
-            <label class="choice-target">
-              <input type="radio" name="ajuda" value="none" checked>
-              <span>Sem ajuda</span>
-            </label>
-            <label class="choice-target">
-              <input type="radio" name="ajuda" value="some">
-              <span>Com alguma ajuda</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="elo-field">
-          <label class="choice-target">
-            <input type="checkbox" name="consentimento_camera" value="camera">
-            <span>Autorizo uso opcional da câmera nesta prática</span>
-          </label>
-        </div>
-
-        <div class="elo-field">
-          <label for="campo-observacao">Observação opcional</label>
-          <textarea id="campo-observacao" name="observacao" rows="3"></textarea>
-        </div>
-
-        <button type="submit" class="elo-btn-primary">
-          <span class="elo-icon" aria-hidden="true">&#10003;</span>
-          <span>Salvar preferência</span>
-        </button>
-      </form>
-    </section>
-
+    <h1>Índice das telas</h1>
+    <p class="elo-muted">Todas as telas desta demonstração, com dados sintéticos. Cada link diz para que serve a tela.</p>
+    <div class="ix-groups">
+      <section id="paciente" class="elo-card" aria-labelledby="ix-h-paciente">
+        <h2 id="ix-h-paciente">Paciente</h2>
+        <ul class="ix-list">
+          <li><a class="target" href="rotina.html?demo=1">Minha rotina (demonstração)</a><p>O dia da paciente do começo ao fim, sem login: nada é enviado nem guardado.</p></li>
+          <li><a class="target" href="rotina.html">Minha rotina (com convite)</a><p>A mesma rotina com o código que a terapeuta enviou; os registros chegam a ela.</p></li>
+          <li><a class="target" href="participant.html">Minha prática (modo completo)</a><p>Prática com câmera, anotação e envio do relato, com todos os passos.</p></li>
+          <li><a class="target" href="relogio.html">Relógio</a><p>Conectar o relógio e ver o que ele registrou do movimento do punho.</p></li>
+          <li><a class="target" href="acompanhamento.html">Acompanhamento</a><p>Contar como está (dor, cansaço, se praticou) e receber orientação simples.</p></li>
+        </ul>
+      </section>
+      <section id="terapeuta" class="elo-card" aria-labelledby="ix-h-terapeuta">
+        <h2 id="ix-h-terapeuta">Terapeuta</h2>
+        <ul class="ix-list">
+          <li><a class="target" href="therapist.html">Área da terapeuta</a><p>Cadastrar participante, avaliação, meta, prescrição e convite.</p></li>
+          <li><a class="target" href="entre-sessoes.html">Entre sessões</a><p>O que aconteceu desde a última sessão: registros, relógio, alertas e a trilha dos agentes.</p></li>
+          <li><a class="target" href="painel.html">Painel</a><p>Evolução da ajuda relatada e resumo de um caso, com conferência das afirmações.</p></li>
+        </ul>
+      </section>
+      <section id="sem-login" class="elo-card" aria-labelledby="ix-h-sem-login">
+        <h2 id="ix-h-sem-login">Sem login</h2>
+        <ul class="ix-list">
+          <li><a class="target" href="/s2/contador.html">Contador "Organizar a mesa"</a><p>A câmera conta cada abrir e fechar da mão. Também funciona sem câmera, só para ver como é.</p></li>
+        </ul>
+      </section>
+    </div>
+    <p class="elo-muted">A página de componentes de acessibilidade está em <a href="componentes.html">componentes.html</a>.</p>
     <div id="elo-live-region" class="elo-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
   </main>
-
-  <footer class="elo-footer">
-    <div class="elo-shell">
-      <p>Interface de demonstração v3 com dados exclusivamente sintéticos. Não realiza diagnóstico nem prescrição.</p>
-    </div>
-  </footer>
-
   <script type="module" src="./a11y.mjs"></script>
 </body>
 </html>

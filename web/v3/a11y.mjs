@@ -50,6 +50,8 @@ export function announce(message, options = {}) {
   if (typeof target.setAttribute === "function") {
     target.setAttribute("aria-live", politeness);
     target.setAttribute("aria-atomic", "true");
+    // Errors are announced here for assistive technology only: the visible error is the red banner, never a second green box.
+    target.setAttribute("data-live", politeness);
   }
 
   // Clear first, then set so repeated identical messages trigger a fresh announcement.

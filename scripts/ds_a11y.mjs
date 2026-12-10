@@ -26,7 +26,7 @@ async function audit(page, screen, vp) {
 for (const [vp, [w, h]] of Object.entries(VPS)) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: "pt-BR" });
   const p = await ctx.newPage();
-  for (const [name, url] of [["home-landing", "/"], ["v3-base", "/v3/index.html"], ["styleguide", "/v3/ds/styleguide.html"], ["terapeuta-entrar", "/v3/therapist.html"], ["participante-entrar", "/v3/participant.html"], ["painel-entrar", "/v3/painel.html"]]) {
+  for (const [name, url] of [["home-landing", "/"], ["v3-base", "/v3/componentes.html"], ["styleguide", "/v3/ds/styleguide.html"], ["terapeuta-entrar", "/v3/therapist.html"], ["participante-entrar", "/v3/participant.html"], ["painel-entrar", "/v3/painel.html"]]) {
     await p.goto(origin + url); await p.waitForTimeout(400); await audit(p, name, vp);
   }
   // signed-in states

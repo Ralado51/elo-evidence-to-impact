@@ -11,6 +11,7 @@
 <link href="../v3/ds/ds-tokens.css" rel="stylesheet"/>
 <link href="../v3/ds/ds-components.css" rel="stylesheet"/>
 <link href="../v3/ds/ds-shell.css" rel="stylesheet"/>
+<link href="../v3/ds/ds-mobile.css" rel="stylesheet"/>
 <link href="./contador.css" rel="stylesheet"/>
 </head>
 <body data-ds="guided" class="ct-page">
@@ -28,12 +29,14 @@
 </header>
 <main class="main ct-main" id="main" tabindex="-1">
 <div class="ct-hero">
-<h1 data-i18n="ct.main.h1">Contar abrir e fechar a mão</h1>
-<p class="hero-lead" data-i18n="ct.main.p">A câmera conta as repetições para você. Quem decide o que vale é o seu terapeuta.</p>
+<p class="ct-back" hidden="" id="back-rotina"><a class="btn btn-secondary target" href="/v3/rotina.html" id="link-back-rotina"><span aria-hidden="true">&larr;</span> <span data-i18n="ct.back_rotina">Volta para Minha rotina</span></a></p>
+<p class="eyebrow ct-plan" data-i18n="ct.plan" hidden="">Atividade do seu plano</p>
+<h1 data-i18n="ct.main.h1">Organizar a mesa</h1>
+<p class="hero-lead" data-i18n="ct.main.p">Pegue um objeto e solte no lugar combinado. Cada pegar e soltar é uma repetição: a câmera conta o abrir e fechar da sua mão. Quem decide o que vale é o seu terapeuta.</p>
 </div>
 <section aria-labelledby="h-priv" class="ct-privacy" id="sec-privacidade">
 <details>
-<summary><span class="ct-lock" aria-hidden="true"></span><h2 data-i18n="ct.h-priv" id="h-priv">Sua imagem não sai daqui</h2></summary>
+<summary><span class="ct-lock elo-icon" aria-hidden="true" data-icon="safety.no_image"></span><h2 data-i18n="ct.h-priv" id="h-priv">Sua imagem não sai daqui</h2></summary>
 <ul class="plain-list">
 <li data-i18n="ct.sec-privacidade.li">A câmera é lida só neste aparelho.</li>
 <li data-i18n="ct.sec-privacidade.li.2">Nenhuma foto ou vídeo é gravado ou enviado.</li>
@@ -59,19 +62,21 @@
 </div>
 <aside class="ct-side">
 <div class="ct-counter">
-<p class="big-count"><span data-reps="0" id="rep-count">0</span> <span data-i18n="ct.sec-contar.span">repetições</span></p>
+<p class="big-count"><span data-reps="0" id="rep-count">0</span> <span id="rep-label" data-i18n="ct.sec-contar.span">repetições</span></p>
 </div>
 <div class="ct-controls">
-<p class="ct-guide" data-i18n="ct.sec-contar.p">Apoie o braço, deixe a palma virada para a câmera e abra e feche a mão devagar.</p>
+<p class="ct-guide" data-i18n="ct.sec-contar.p">Apoie o braço e deixe a palma virada para a câmera. Pegue e solte o objeto abrindo e fechando a mão devagar.</p>
 <div class="ct-actions ct-actions--main">
 <button class="btn btn-primary target" data-i18n="ct.btn-start" id="btn-start" type="button">Ligar a câmera</button>
-<button class="btn btn-secondary target" data-i18n="ct.btn-demo" id="btn-demo" type="button">Ver demonstração (sem câmera)</button>
+<button class="btn btn-secondary target" data-i18n="ct.btn-demo" id="btn-demo" type="button">Ver como funciona (sem câmera)</button>
 </div>
+<div class="ct-bar">
 <div class="ct-actions ct-actions--tools">
 <button class="btn btn-secondary target" data-i18n="ct.btn-calibrate" disabled="" id="btn-calibrate" type="button">Calibrar (10 s)</button>
 <button class="btn btn-secondary target" data-i18n="ct.btn-reset" disabled="" id="btn-reset" type="button">Zerar</button>
 </div>
 <button class="btn btn-stop target ct-stop" data-i18n="ct.btn-stop" disabled="" id="btn-stop" type="button">Parar</button>
+</div>
 </div>
 </aside>
 </section>
@@ -84,6 +89,10 @@
 <div><dt data-i18n="ct.row.atypical">atípica</dt><dd id="tile-atypical">0</dd></div>
 </dl>
 <div class="result-box" data-result-ready="false" id="result-box">Ainda não há repetições.</div>
+<div class="ct-actions" id="return-box" hidden="">
+<button class="btn btn-primary target" data-i18n="ct.use_result_rotina" id="btn-use-result" type="button">Usar este resultado em Minha rotina</button>
+<a class="btn btn-secondary target" data-i18n="ct.back_unused" href="/v3/rotina.html" id="link-back-unused">Voltar sem usar</a>
+</div>
 <div class="ct-table-wrap">
 <table class="rep-table" hidden="" id="rep-table">
 <caption data-i18n="ct.sec-resultado.caption">Cada repetição contada</caption>
@@ -96,6 +105,7 @@
 </main>
 <div aria-atomic="true" aria-live="polite" class="sr-only" id="elo-live-region" role="status"></div>
 <script src="./counter.js"></script>
+<script src="../v3/ds/icons.mjs" type="module"></script>
 <script src="./contador_app.mjs" type="module"></script>
 </body>
 </html>

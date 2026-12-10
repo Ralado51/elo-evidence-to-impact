@@ -41,8 +41,15 @@ export function format(template, params = {}) {
 /** Translate a key. Falls back to pt-BR, then to the key itself (never silently empty). */
 export function t(key, params) {
   const cat = CATALOGS[current];
-  const raw = Object.prototype.hasOwnProperty.call(cat, key) ? cat[key] : Object.prototype.hasOwnProperty.call(PT, key) ? PT[key] : key;
+  // Plural: with {n} === 1 the entry "<key>_one" (when the catalog has it) replaces the general (plural) text.
+  const k = params && params.n === 1 && Object.prototype.hasOwnProperty.call(PT, `${key}_one`) ? `${key}_one` : key;
+  const raw = Object.prototype.hasOwnProperty.call(cat, k) ? cat[k] : Object.prototype.hasOwnProperty.call(PT, k) ? PT[k] : key;
   return params ? format(raw, params) : raw;
+}
+
+/** "1 repetição" / "2 repetições": count plus the right noun form (unit nouns in the application language). */
+export function plural(n, um, varios) {
+  return `${n} ${Number(n) === 1 ? um : varios}`;
 }
 
 /**
@@ -66,17 +73,25 @@ export class Msg {
 }
 export const tm = (key, params) => new Msg(key, params);
 
+/** Set the visible text of a node, keeping a leading decorative icon (`.elo-icon`) if the markup has one. Identical to textContent otherwise. */
+export function setLabel(node, text) {
+  const icons = node.querySelectorAll(":scope > .elo-icon");
+  if (!icons.length) { node.textContent = text; return; }
+  for (const c of [...node.childNodes]) if (!(c.nodeType === 1 && c.classList.contains("elo-icon"))) c.remove();
+  node.append(text);
+}
+
 /** Show text in a node; a Msg is remembered on the node so it can be re-rendered on language change. Plain strings stay static. */
 export function bindText(node, value) {
   if (!node) return;
   node.eloMsg = value instanceof Msg ? value : null;
-  node.textContent = String(value ?? "");
+  setLabel(node, String(value ?? ""));
 }
 
 /** Re-render every node showing a bound Msg in the current language (text only; no requests, no re-announcement). */
 export function retranslateMessages(root = document) {
   for (const node of root.querySelectorAll("*")) {
-    if (node.eloMsg instanceof Msg) node.textContent = node.eloMsg.render();
+    if (node.eloMsg instanceof Msg) setLabel(node, node.eloMsg.render());
   }
 }
 
@@ -111,6 +126,15 @@ export function formatDateTime(value) {
   return formatDate(value, { dateStyle: "medium", timeStyle: "short" });
 }
 
+export const BRT_ZONE = "America/Sao_Paulo";
+
+/** Date and time in Brasília time (never the viewer's zone, never silently UTC), with the zone named: "10 de dez. de 2026 11:22 (horário de Brasília)". */
+export function formatDateTimeBrt(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value ?? "");
+  return `${formatDate(d, { dateStyle: "medium", timeStyle: "short", timeZone: BRT_ZONE })} ${t("shared.tz_brt")}`;
+}
+
 /** ISO calendar date (YYYY-MM-DD) shown in the language's convention, without timezone shifts. */
 export function formatIsoDate(iso) {
   const p = parseCivilDate(iso);
@@ -134,7 +158,7 @@ export function applyManagedDefaults(root = document) {
 /** Apply translations to static markup: data-i18n (text), data-i18n-attr="attr:key;attr:key", data-i18n-value (untouched defaults). */
 export function applyI18n(root = document) {
   for (const el of root.querySelectorAll("[data-i18n]")) {
-    el.textContent = t(el.getAttribute("data-i18n"));
+    setLabel(el, t(el.getAttribute("data-i18n")));
   }
   for (const el of root.querySelectorAll("[data-i18n-attr]")) {
     for (const pair of el.getAttribute("data-i18n-attr").split(";")) {

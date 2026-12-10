@@ -153,7 +153,7 @@ def create_app(data_dir: str | None = None, client=None, mode: str | None = None
     async def guard(request: Request, call_next):
         """Optional shared access token for a public deployment. Health, meta, and /api/v3 (bearer auth) stay open."""
         path = request.url.path
-        if token and path.startswith("/api") and not path.startswith("/api/v3") and not path.startswith("/api/console/") and path not in ("/api/health", "/api/meta"):
+        if token and path.startswith("/api") and not path.startswith("/api/v3") and not path.startswith("/api/console/") and not path.startswith("/api/agentic/") and path not in ("/api/health", "/api/meta"):
             given = request.headers.get("x-access-token", "")
             if not hmac.compare_digest(given.encode(), token.encode()):
                 return JSONResponse({"detail": "access token required"}, status_code=401)
@@ -452,6 +452,14 @@ def create_app(data_dir: str | None = None, client=None, mode: str | None = None
     v3_router, v3_store, v3_auth = create_v3_router(v3_path)
     app.include_router(v3_router)
     app.include_router(create_console_router(v3_store, v3_auth))
+    from .agentic.errors import AgenticError, agentic_error_response
+    from .agentic.router import AgenticContext, create_agentic_router
+
+    ag_path = ":memory:" if data_dir == ":memory:" else os.path.join(data_dir, "agentic.db")
+    agentic = AgenticContext(ag_path, v3_store, v3_auth, llm)
+    app.include_router(create_agentic_router(agentic))
+    app.add_exception_handler(AgenticError, lambda _r, exc: agentic_error_response(exc))
+    app.state.agentic = agentic
     web_dir = os.environ.get("ELO_WEB_DIR", "")
     if web_dir and os.path.isdir(web_dir):  # optional: serve the static app from the API process (dev / single container)
         from fastapi.staticfiles import StaticFiles

@@ -1,0 +1,13 @@
+{
+  "name": "elo-icons-build",
+  "private": true,
+  "type": "module",
+  "description": "Gera o subconjunto de ícones Lucide usado pelo Elo (web/v3/ds/icons.data.mjs e ds-icons.css).",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "lucide": "1.89.0"
+  }
+}

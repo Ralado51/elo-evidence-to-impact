@@ -1,0 +1,36 @@
+/* Elo · ajustes de celular (≤ 640 px): cabeçalho compacto, etapas em uma linha rolável,
+   seções em acordeão (só a etapa atual aberta) e espaçamentos menores. Alvos de toque ≥ 44 px. */
+@media (max-width: 640px) {
+  body[data-ds] .site-header-inner, body[data-ds] .painel-header-inner { padding: 10px 12px 8px; gap: 6px; }
+  body[data-ds] .site-brand, body[data-ds] .painel-brand { font-size: 1rem; }
+  body[data-ds] .site-brand::before { width: 1.4rem; height: 1.4rem; }
+  body[data-ds] .site-header .step-lead { font-size: .8125rem; line-height: 1.35; }
+  body[data-ds] .site-header .step-lead span:not(.badge) { display: none; }
+  body[data-ds] .lang-switch .btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 .6rem; font-size: .75rem; }
+  /* etapas: uma linha, rolagem lateral, sem quebrar */
+  body[data-ds] .participant-nav, body[data-ds] .therapist-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; gap: 4px; margin: 4px -12px 0; padding: 4px 12px 6px; scrollbar-width: none; }
+  body[data-ds] .participant-nav::-webkit-scrollbar, body[data-ds] .therapist-nav::-webkit-scrollbar { display: none; }
+  body[data-ds] .participant-nav a, body[data-ds] .therapist-nav a { flex: none; scroll-snap-align: start; min-height: 2.75rem; padding: 0 .7rem; font-size: .875rem; white-space: nowrap; border-radius: var(--ds-radius-pill, 6px); }
+  body[data-ds] .participant-nav .n { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+  /* conteúdo mais denso */
+  body[data-ds] main.main { padding: 12px 12px 96px; }
+  body[data-ds] main.main > h1 { font-size: 1.5rem; margin: 4px 0 8px; }
+  body[data-ds] main.main > h1 + p { margin-top: 0; font-size: .9375rem; }
+  body[data-ds] .status-bar, body[data-ds] .session-bar { padding: 10px 14px; margin-bottom: 10px; border-radius: var(--ds-radius-md, 6px); font-size: .9375rem; }
+  body[data-ds] .step-card { padding: 14px 14px 16px !important; margin-bottom: 10px; border-radius: var(--ds-radius-lg, 6px); }
+  body[data-ds] .step-card > h2 { font-size: 1.125rem; margin: 0; }
+  body[data-ds] .step-card > p, body[data-ds] .step-card label { font-size: .9375rem; }
+  body[data-ds] .step-card .btn, body[data-ds] .step-card button { min-height: 2.75rem; }
+  body[data-ds] .step-card .btn-primary { width: 100%; }
+  body[data-ds] input, body[data-ds] select, body[data-ds] textarea { font-size: 16px; min-height: 2.75rem; }
+  /* acordeão */
+  .ds-acc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .ds-acc-toggle { flex: none; width: 2.75rem; height: 2.75rem; min-height: 2.75rem !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid var(--ds-line-strong) !important; background: #fff !important; display: grid; place-items: center; }
+  .ds-acc-toggle svg { width: 1.1rem; height: 1.1rem; transition: transform .15s; }
+  .ds-acc-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .step-card.ds-collapsed > :not(.ds-acc-head):not(h2) { display: none !important; }
+  .step-card.ds-collapsed { padding-bottom: 14px !important; }
+  .step-card:not(.ds-collapsed) > .ds-acc-head { margin-bottom: 10px; }
+}
+@media (min-width: 641px) { .ds-acc-toggle { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-acc-toggle svg { transition: none; } }

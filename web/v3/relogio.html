@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elo · Relógio</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="agentic.css">
+<style> .code { font-size: 2.6rem; letter-spacing: .35rem; font-weight: 700; text-align: center; margin: .5rem 0; font-variant-numeric: tabular-nums; color: #1c242b; } </style>
+</head>
+<body class="ag">
+<p><a class="back" href="participant.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Voltar ao meu plano</a></p>
+<h1>Relógio</h1>
+<p class="muted">Dados sintéticos de demonstração. Não use para decisões clínicas.</p>
+
+<div id="nologin" class="card warn" hidden>
+  <p id="nologin-purpose">Aqui a paciente conecta o relógio e vê o que ele registrou do movimento do punho.</p>
+  <p>Para usar esta tela, entre primeiro pelo <a href="participant.html">portal da paciente</a> com o seu convite.</p>
+  <p><a class="btn" href="rotina.html?demo=1" id="link-demo">Ver a demonstração</a></p>
+</div>
+
+<section id="app" hidden>
+  <div class="card" id="consentCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="safety.consent" data-icon-size="sm"></span> 1. Autorização</h2>
+    <p id="purpose" class="muted desc"></p>
+    <p>Situação: <strong id="consentState">…</strong></p>
+    <button id="grant">Autorizar o relógio</button>
+    <button id="revoke" class="secondary" hidden>Revogar autorização</button>
+    <p class="muted desc">Você pode usar o Elo sem relógio. Revogar interrompe novas coletas e desconecta o relógio.</p>
+  </div>
+
+  <div class="card" id="pairCard" hidden>
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.watch" data-icon-size="sm"></span> 2. Parear</h2>
+    <p>No relógio, abra <strong>Elo Relógio</strong> e digite o código:</p>
+    <div class="code" id="code">— — —</div>
+    <p class="muted" id="codeExp"></p>
+    <div class="actionbar"><button id="newCode">Gerar código de pareamento</button></div>
+    <h3>Relógios pareados</h3>
+    <table><tbody id="devices"><tr><td class="muted">Nenhum</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.heart_rate" data-icon-size="sm"></span> 3. Ao vivo</h2>
+    <p class="muted">Últimos 90 segundos enviados pelo relógio. Picos de aceleração não são repetições do exercício.</p>
+    <table class="stack">
+      <thead><tr><th>Horário</th><th>Movimento do punho</th><th>FC</th><th>Qualidade</th></tr></thead>
+      <tbody id="live"><tr><td colspan="4" class="muted">Sem dados ainda.</td></tr></tbody>
+    </table>
+    <p class="muted" id="limits"></p>
+  </div>
+</section>
+
+<script type="module" src="ds/icons.mjs"></script>
+<script type="module" src="relogio.mjs"></script>
+</body>
+</html>

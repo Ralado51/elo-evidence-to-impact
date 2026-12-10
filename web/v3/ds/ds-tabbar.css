@@ -1,0 +1,74 @@
+/* Elo · barra de abas fixa embaixo no celular (≤ 720 px), com etapas agrupadas (section_nav.mjs + nav_groups.mjs).
+   No desktop nada aparece: o menu lateral continua como era. ?secoes=todas não monta a barra. */
+.ds-tabbar, .ds-seg, .ds-next, .ds-only-mobile, .ds-session-short, .ds-sync-ok { display: none; }
+
+@media (max-width: 720px) {
+  /* a barra horizontal antiga some quando a barra de baixo está no ar */
+  html[data-sec-nav="tabs"] .ds-nav-replaced { display: none; }
+
+  html[data-sec-nav="tabs"][data-tabbar="on"] .ds-tabbar {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    min-height: 64px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--ds-surface, #fff); border-top: 1px solid var(--ds-line);
+  }
+  html[data-sec-nav="tabs"][data-tabbar="on"] body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  html[data-sec-nav="tabs"][data-tabbar="on"] main { padding-bottom: 24px !important; }
+  .ds-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 48px; min-width: 0; padding: 2px; border-radius: var(--ds-radius-md);
+    color: var(--ds-muted); text-decoration: none; font-size: .75rem; line-height: 1.1; font-weight: 600; text-align: center;
+  }
+  .ds-tab[hidden] { display: none; }
+  .ds-tab-ico { display: grid; place-items: center; width: 3.5rem; height: 1.75rem; border-radius: 999px; }
+  .ds-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ds-tab[aria-current="page"] { color: var(--ds-sage-ink); }
+  .ds-tab[aria-current="page"] .ds-tab-ico { background: var(--ds-tint); }
+  .ds-tab[aria-current="page"] .ds-tab-label { font-weight: 700; }
+  .ds-tab:focus-visible { outline: var(--ds-focus, 3px) solid var(--ds-sage); outline-offset: -2px; }
+
+  /* seletor segmentado dentro de um grupo (Plano, Revisão) */
+  .ds-seg { display: flex; gap: 4px; padding: 4px; margin: 0 0 var(--ds-space-3, 12px); background: var(--ds-tint); border-radius: var(--ds-radius-md); }
+  .ds-seg-item {
+    flex: 1 1 0; display: grid; place-items: center; min-height: 44px; padding: 0 6px; border-radius: var(--ds-radius-sm, 4px);
+    color: var(--ds-sage-ink); text-decoration: none; font-size: .875rem; font-weight: 600; text-align: center;
+  }
+  .ds-seg-item[aria-current="page"] { background: #fff; box-shadow: inset 0 -3px 0 var(--ds-sage); font-weight: 700; }
+  .ds-next { display: block; margin: var(--ds-space-4, 16px) 0 0; padding-top: var(--ds-space-3, 12px); border-top: 1px solid var(--ds-line); text-align: right; font-weight: 700; }
+  .ds-next a { display: inline-flex; align-items: center; min-height: 48px; color: var(--ds-sage-ink); }
+  .ds-only-mobile { display: block; margin: var(--ds-space-3, 12px) 0 0; }
+
+  /* topo enxuto: título + PT | EN na MESMA linha; selo pequeno embaixo */
+  html[data-sec-nav="tabs"] .site-header-inner, html[data-sec-nav="tabs"] .painel-header-inner { flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 12px; }
+  html[data-sec-nav="tabs"] .site-brand, html[data-sec-nav="tabs"] .painel-brand { flex: 1 1 0; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.2; }
+  html[data-sec-nav="tabs"] .site-header .lang-switch, html[data-sec-nav="tabs"] .painel-header .lang-switch { order: 2; flex: none; margin: 0; }
+  /* PT | EN: o texto longo some, sobram as siglas; alvo de 44 px */
+  html[data-sec-nav="tabs"] .lang-switch .btn { font-size: 0; min-height: 44px; min-width: 44px; padding: 0 .5rem; }
+  html[data-sec-nav="tabs"] .lang-switch .btn::after { font-size: .8125rem; font-weight: 700; }
+  html[data-sec-nav="tabs"] .lang-switch .btn[data-lang-option="pt-BR"]::after { content: "PT"; }
+  html[data-sec-nav="tabs"] .lang-switch .btn[data-lang-option="en"]::after { content: "EN"; }
+  html[data-sec-nav="tabs"] .site-header .step-lead, html[data-sec-nav="tabs"] .painel-badge { order: 3; flex: 1 1 100%; margin: 0; font-size: .75rem; line-height: 1.3; }
+  html[data-sec-nav="tabs"] .site-header .step-lead:has(#link-rotina) { display: none; }
+  /* "Sair" só com ícone (o texto continua no nome acessível) */
+  html[data-sec-nav="tabs"] #btn-signout, html[data-sec-nav="tabs"] #btn-participant-signout { font-size: 0; gap: 0; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  html[data-sec-nav="tabs"] .painel-header #btn-signout { order: 2; flex: none; }
+
+  /* cartão de sessão: uma linha compacta */
+  html[data-sec-nav="tabs"] .session-bar, html[data-sec-nav="tabs"] .status-bar { flex-wrap: nowrap; gap: 8px; padding: 6px 8px 6px 12px; margin-bottom: 8px; font-size: .875rem; }
+  html[data-sec-nav="tabs"] .session-bar p, html[data-sec-nav="tabs"] .status-bar p { font-size: .875rem; line-height: 1.3; overflow-wrap: anywhere; }
+  html[data-sec-nav="tabs"] .session-bar[data-in="true"] > div > p:not(.ds-session-short) { display: none; }
+  html[data-sec-nav="tabs"] .session-bar[data-in="true"] .ds-session-short:not([hidden]) { display: block; margin: 0; }
+
+  /* banner de sucesso: uma linha compacta (some sozinho: banner_autohide.mjs); erro continua como está */
+  html[data-sec-nav="tabs"] .banner-success { padding: 6px 10px; margin-bottom: 8px; font-size: .875rem; line-height: 1.3; }
+  html[data-sec-nav="tabs"] .banner-success p { margin: 0; }
+
+  /* paciente: envio das atividades sem pendência vira "Tudo enviado" com ícone */
+  html[data-sec-nav="tabs"] #sync-panel[data-sync-compact="true"] { padding: 6px 12px; margin-bottom: 8px; }
+  html[data-sec-nav="tabs"] #sync-panel[data-sync-compact="true"] .ds-sync-ok { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .875rem; font-weight: 700; color: var(--ds-sage-ink); }
+  html[data-sec-nav="tabs"] #sync-panel[data-sync-compact="true"] > :not(.ds-sync-ok) { display: none; }
+
+  /* paciente: banner "Minha rotina": texto em cima, link em botão de largura total embaixo */
+  html[data-sec-nav="tabs"] #rotina-note { display: block; }
+  html[data-sec-nav="tabs"] #rotina-note a { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; padding: 0 12px; background: #fff; color: var(--ds-ink); border: 1px solid var(--ds-line-strong); border-radius: var(--ds-radius-md); font-weight: 700; text-decoration: none; }
+}

@@ -5,13 +5,17 @@
  * clinical number: every figure on screen comes from an approved fact or the verifier.
  */
 
+import { participantLabels } from "./participant_label.mjs";
 import { announce } from "./a11y.mjs";
+import { eloIcon } from "./ds/icons.mjs";
 import { createV3Client } from "./api_client.mjs";
 import { createContextStore } from "./context_store.mjs";
 import { createFeedback } from "./feedback.mjs";
 import { loadCatalogs, legacyFindings } from "./domain_fields.mjs";
 import { describeApiError } from "./therapist_model.mjs";
-import { initI18n, t, tm, bindText, label as enumLabel, formatDateTime } from "./i18n.mjs";
+import { initSectionNav, showSection, refreshSections } from "./section_nav.mjs";
+import { PAINEL_GROUPS } from "./nav_groups.mjs";
+import { initI18n, t, tm, bindText, label as enumLabel, formatDateTime, formatDateTimeBrt } from "./i18n.mjs";
 import { renderErrorTechnical } from "./ui_messages.mjs";
 import {
   ASSISTANCE_LEVELS,
@@ -122,8 +126,10 @@ function setSignedIn(signedIn) {
   $("sec-entrar").hidden = signedIn;
   $("painel-conteudo").hidden = !signedIn;
   $("nav-entrar").hidden = signedIn;
+  for (const a of document.querySelectorAll(".nav-auth")) a.hidden = !signedIn;
   setCaseNav(signedIn && !$("paciente").hidden);
   $("btn-signout").hidden = !signedIn;
+  refreshSections(); // o menu em abas reaplica a seção visível (entrar x paciente)
 }
 
 function setCaseNav(visible) {
@@ -135,8 +141,9 @@ function renderRecents() {
   $("recents").hidden = list.length === 0;
   const ul = $("recents-list");
   ul.replaceChildren();
+  const shown = participantLabels(list.map((r) => ({ participant_id: r.id, alias: r.alias })), { fallbackAlias: t("pn.js.participant") });
   for (const r of list) {
-    const btn = el("button", { type: "button", class: "btn btn-secondary target", text: r.alias || t("pn.js.participant") });
+    const btn = el("button", { type: "button", class: "btn btn-secondary target", text: shown.get(r.id) || r.alias || t("pn.js.participant") });
     btn.addEventListener("click", () => openPatient(r.id));
     ul.append(el("li", {}, [btn]));
   }
@@ -210,10 +217,11 @@ function renderChart(host, { chain, transitions }) {
 
 function renderTransitions(ul, transitions) {
   for (const tr of transitions) {
-    const arrow = tr.direction === "less_help_reported" ? "↓ " : tr.direction === "more_help_reported" ? "↑ " : "= ";
-    const text = arrow + enumLabel("transition", tr.direction).toLowerCase();
+    // ícone só indica a DIREÇÃO da ajuda relatada; o texto continua dizendo o quê (não é avaliação clínica)
+    const icon = tr.direction === "less_help_reported" ? "report.less_help" : tr.direction === "more_help_reported" ? "report.more_help" : "report.same_help";
+    const text = enumLabel("transition", tr.direction).toLowerCase();
     const cls = tr.direction === "less_help_reported" ? "chip chip-good" : tr.direction === "more_help_reported" ? "chip chip-warn" : "chip chip-same";
-    ul.append(el("li", { class: cls, text: t("pn.js.transition", { from: tr.from, to: tr.to, text }) }));
+    ul.append(el("li", { class: cls }, [eloIcon(icon, { size: "xs" }), t("pn.js.transition", { from: tr.from, to: tr.to, text })].filter(Boolean)));
   }
 }
 
@@ -282,7 +290,7 @@ function renderTimeline(items) {
   const ol = $("timeline-list");
   ol.replaceChildren();
   for (const it of items) {
-    const when = formatDateTime(it.occurred_at);
+    const when = formatDateTimeBrt(it.occurred_at);
     ol.append(
       el("li", {}, [
         el("span", { class: "when", text: when }),
@@ -327,13 +335,13 @@ async function runVerify(kind) {
   verdict.replaceChildren();
   if (res.status === 200 && res.data?.valid) {
     verdict.dataset.verdict = "accepted";
-    verdict.append(el("span", { text: t("pn.js.accepted") }), el("p", { text: t("pn.js.accepted_why") }));
+    verdict.append(el("span", { class: "ds-icon-label" }, [eloIcon("status.success", { size: "sm" }), t("pn.js.accepted")].filter(Boolean)), el("p", { text: t("pn.js.accepted_why") }));
     announce(tm("pn.js.accepted_ann"));
   } else if (res.status === 200) {
     verdict.dataset.verdict = "blocked";
     const code = res.data?.code || "REJECTED";
     verdict.append(
-      el("span", {}, [document.createTextNode(t("pn.js.blocked") + " — "), el("span", { class: "code", title: t("err.tech_summary"), text: code })]),
+      el("span", { class: "ds-icon-label" }, [eloIcon("safety.blocked", { size: "sm" }), document.createTextNode(t("pn.js.blocked") + " — "), el("span", { class: "code", title: t("err.tech_summary"), text: code })].filter(Boolean)),
       el("p", { text: describeVerifyFailure(code) })
     );
     announce(tm("pn.js.blocked_ann"), { politeness: "assertive" });
@@ -404,6 +412,7 @@ async function openPatient(participantId) {
     $("verify-output").hidden = true;
     $("paciente").hidden = false;
     setCaseNav(true);
+    showSection("sec-resumo"); // etapa seguinte do fluxo: o menu mostra só a seção escolhida
     rememberPatient(id, alias);
     renderRecents();
     announce(tm("pn.js.loaded", { alias }));
@@ -427,6 +436,7 @@ async function onSignin(event) {
     saveSession(state.session);
     $("signin-password").value = "";
     afterSignin();
+    showSection("sec-paciente");
   } catch (error) {
     authOp.fail(error, showError);
   } finally {
@@ -487,6 +497,7 @@ function init() {
     renderPatientView();
     if (state.patient && !$("verify-output").hidden) $("verify-output").hidden = true;
   });
+  initSectionNav({ nav: "#painel-nav", isLoggedIn: () => !!state.session?.token, signinId: "sec-entrar", workId: "sec-paciente", groups: PAINEL_GROUPS, translate: (k, p) => t(k, p), ariaKey: "tab.aria.painel", ariaFallback: "Abas do painel" });
   state.client = createV3Client({ getToken: () => state.session?.token || null });
   $("form-signin").addEventListener("submit", onSignin);
   $("form-open").addEventListener("submit", (e) => {

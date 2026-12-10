@@ -14,9 +14,12 @@ import { createContextStore } from "./context_store.mjs";
 import { createFeedback } from "./feedback.mjs";
 import { loadCatalogs, legacyFindings } from "./domain_fields.mjs";
 import { announce } from "./a11y.mjs";
+import { initSectionNav, showSection, revealAndFocus } from "./section_nav.mjs";
+import "./banner_autohide.mjs";
+import { PARTICIPANT_GROUPS } from "./nav_groups.mjs";
 import { createCommandController } from "./command_controller.mjs";
 import { createParticipantClient, ParticipantApiError } from "./participant_api.mjs";
-import { initI18n, t, tm, bindText, label, unitLabel, formatDateTime, formatIsoDate } from "./i18n.mjs";
+import { getLang, initI18n, t, tm, bindText, label, unitLabel, formatDateTime, formatIsoDate } from "./i18n.mjs";
 import { renderErrorTechnical } from "./ui_messages.mjs";
 import {
   PARTICIPANT_DATA_ORIGIN,
@@ -183,10 +186,8 @@ export function initParticipantApp() {
   function redirectToSignIn(reasonText, technical = "") {
     const msg = reasonText || describeParticipantError({ code: "UNAUTHENTICATED", status: 401 }).msg;
     showError("UNAUTHENTICATED", msg, technical);
-    if (window.location.hash !== "#sec-signin") {
-      window.location.hash = "#sec-signin";
-    }
-    el("invite-token")?.focus();
+    showSection("sec-signin", { focus: false });
+    revealAndFocus(el("invite-token"));
   }
 
   function handleApiError(err) {
@@ -296,6 +297,8 @@ export function initParticipantApp() {
     btnSessionEnd.disabled = !isActive;
     btnStopPain.disabled = !isActive;
     btnStopFatigue.disabled = !isActive;
+    // Concluir / Parar só aparecem depois de iniciar (somem, não ficam desabilitados).
+    btnSessionEnd.hidden = btnStopPain.hidden = btnStopFatigue.hidden = !isActive;
 
     const reportReady =
       isEnded && Boolean(state.reportExecution) && Boolean(state.reportAssistance);
@@ -304,6 +307,8 @@ export function initParticipantApp() {
       reportGateStatus.textContent = t("pa.js.report_ready");
     } else if (isEnded) {
       reportGateStatus.textContent = t("pa.js.report_choose");
+    } else if (state.reportExecution && state.reportAssistance) {
+      reportGateStatus.textContent = t("pa.js.report_answered_need_end");
     } else {
       reportGateStatus.textContent = t("pa.js.report_need_session");
     }
@@ -339,7 +344,8 @@ export function initParticipantApp() {
     );
     box.appendChild(badges);
 
-    appendParagraph(box, t("pa.js.rx_activity", { name: view.exerciseName, movement: view.movementLabel }));
+    appendParagraph(box, t("pa.js.rx_activity", { name: view.exerciseName }));
+    if (view.movementLabel) appendParagraph(box, t("pa.js.rx_movement", { movement: view.movementLabel.charAt(0).toLocaleLowerCase() + view.movementLabel.slice(1) }));
     appendParagraph(
       box,
       t("pa.js.rx_plan", { side: view.sideLabel, sets: view.targetSets, reps: view.targetRepetitions, per: view.sessionsPerWeek })
@@ -568,6 +574,9 @@ export function initParticipantApp() {
     if (!requireAuth()) return false;
     const pid = state.session.principal.id;
     const op = ctxStore.begin("plan", { level: "principal" });
+    const note = el("plan-updated");
+    note.hidden = false;
+    note.textContent = t("pa.js.plan_updating");
     try {
       const [rxRes, goalsRes] = await Promise.all([
         client.getCurrentPrescription(pid, { signal: op.signal }),
@@ -579,9 +588,12 @@ export function initParticipantApp() {
       renderPrescription(state.prescription);
       renderGoals(state.goals);
       renderActivity();
+      // Persistent feedback next to the button (the success banner fades by itself).
+      note.textContent = t("pa.js.plan_updated_at", { time: new Intl.DateTimeFormat(getLang(), { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()) });
       showSuccess(tm("pa.js.plan_loaded"));
       return true;
     } catch (err) {
+      note.textContent = t("pa.js.plan_update_failed");
       op.fail(err, handleApiError);
       return false;
     } finally {
@@ -693,6 +705,7 @@ export function initParticipantApp() {
     const notice = el("sync-notice");
     if (r.error) {
       panel.dataset.syncStatus = "error";
+      panel.dataset.syncCompact = "false";
       status.textContent = t("pa.js.storage_unavailable");
       notice.textContent = "";
       el("btn-sync-now").hidden = true;
@@ -710,6 +723,8 @@ export function initParticipantApp() {
     if (r.phase === "active" && state.recoveredOrphan) { msgs.push(t("pa.js.sync_orphan")); kinds.push("orphan"); }
     notice.textContent = msgs.join(" ");
     notice.dataset.noticeKind = kinds.join(" ");
+    // Celular: sem pendência, conflito nem aviso (e sem relato para dispensar) o painel vira uma linha "Tudo enviado" (CSS).
+    panel.dataset.syncCompact = String(!r.pending && !r.conflict && kinds.length === 0 && r.phase !== "ended");
     el("btn-sync-now").hidden = !r.pending || Boolean(r.conflict);
     el("btn-dismiss-report").hidden = r.phase !== "ended" || state.dismissArmed;
   }
@@ -774,7 +789,8 @@ export function initParticipantApp() {
     const cam = state.activeSession?.mode === "camera";
     const camLive = Boolean(recovery?.cam?.active);
     const rx = state.prescription?.payload;
-    el("act-dose").textContent = rx ? t("pa.act.dose", { sets: rx.target_sets, reps: rx.target_repetitions, side: label("side", rx.side) }) : t("pa.act.dose_unknown");
+    el("act-hero").hidden = !(sim || cam); // a mesa e o progresso só aparecem quando uma atividade com contagem começou
+    el("act-dose").textContent = rx ? t("pa.act.dose", { sets: t("shared.sets", { n: rx.target_sets }), reps: t("shared.reps", { n: rx.target_repetitions }), side: label("side", rx.side) }) : t("pa.act.dose_unknown");
     const target = (rx?.target_sets ?? 0) * (rx?.target_repetitions ?? 0);
     const accepted = sim || cam ? state.rec.accepted : 0;
     const prog = el("act-progress");
@@ -1126,6 +1142,7 @@ export function initParticipantApp() {
     const msgKey = action === "pain" ? "pa.js.stop_pain" : action === "fatigue" ? "pa.js.stop_fatigue" : "pa.js.stop_done";
     renderBox("session-result", (b) => appendParagraph(b, t(msgKey)));
     showSuccess(tm(msgKey));
+    showSection("sec-report"); // próxima etapa do fluxo: relatar como foi
     dispatchNow();
   }
 
@@ -1224,8 +1241,8 @@ export function initParticipantApp() {
     clearParticipantSurfaces();
     loadPublications();
     showSuccess(tm("pa.js.signed_out"));
-    window.location.hash = "#sec-signin";
-    el("invite-token")?.focus();
+    showSection("sec-signin", { focus: false });
+    revealAndFocus(el("invite-token"));
   });
 
   // Step 1: Invite sign-in
@@ -1256,6 +1273,7 @@ export function initParticipantApp() {
 
       renderBox("signin-result", (b) => appendParagraph(b, t("pa.js.access_granted")));
       showSuccess(tm("pa.js.signed_in_ok"));
+      showSection("sec-plan"); // etapa seguinte do fluxo: o menu mostra só a seção escolhida
     } catch (err) {
       authOp.fail(err, handleApiError);
     } finally {
@@ -1456,6 +1474,8 @@ export function initParticipantApp() {
   }
 
   initI18n();
+  // Menu como abas: só a seção escolhida fica na tela (?secoes=todas mostra todas).
+  initSectionNav({ nav: "#stepper", isLoggedIn: () => !!state.session?.token, signinId: "sec-signin", workId: "sec-plan", requireLogin: true, hideWhenLoggedIn: ["sec-signin"], groups: PARTICIPANT_GROUPS, translate: (k, p) => t(k, p), ariaKey: "tab.aria.participant", ariaFallback: "Abas da minha prática" });
   document.addEventListener("elo:lang", () => {
     updateControlsState();
     renderSync();
@@ -1471,7 +1491,11 @@ export function initParticipantApp() {
   state.recoveredOrphan = true;
   refreshRecovery();
   updateControlsState();
-  if (state.session?.token) loadPublications();
+  if (state.session?.token) {
+    loadPublications();
+    loadPlan(); // sessão guardada (recarga): o plano aparece sem precisar de clique
+  }
+  if (params.get("demo") === "1") { const sim = el("sim-details"); if (sim) sim.open = true; } // ?demo=1 abre "Para testes"
 
   if (!state.session?.token && PROTECTED_HASHES.has(window.location.hash)) {
     redirectToSignIn(tm("pa.js.session_required") );

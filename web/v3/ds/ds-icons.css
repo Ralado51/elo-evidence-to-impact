@@ -1,0 +1,43 @@
+/* GERADO por tools/icons/build.mjs — não editar à mão. Lucide 1.89.0, licença ISC. */
+/* Iconografia do Elo: tamanhos e espessura vêm dos tokens (ds-tokens.css); cor = currentColor. */
+:root {
+  --ds-icon-status-selected: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%206%209%2017l-5-5%27%2F%3E%3C%2Fsvg%3E"); /* check */
+  --ds-icon-status-success: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27m16%209-5.5%205.5L8%2012%27%2F%3E%3C%2Fsvg%3E"); /* circle-check */
+  --ds-icon-status-error: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27m15%209-6%206%27%2F%3E%3Cpath%20d%3D%27m9%209%206%206%27%2F%3E%3C%2Fsvg%3E"); /* circle-x */
+  --ds-icon-status-pending: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M12%206v6l4%202%27%2F%3E%3C%2Fsvg%3E"); /* clock */
+  --ds-icon-status-rejected: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M18%206%206%2018%27%2F%3E%3Cpath%20d%3D%27m6%206%2012%2012%27%2F%3E%3C%2Fsvg%3E"); /* x */
+  --ds-icon-device-audio: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M11%204.702a.705.705%200%200%200-1.203-.498L6.413%207.587A1.4%201.4%200%200%201%205.416%208H3a1%201%200%200%200-1%201v6a1%201%200%200%200%201%201h2.416a1.4%201.4%200%200%201%20.997.413l3.383%203.384A.705.705%200%200%200%2011%2019.298z%27%2F%3E%3Cpath%20d%3D%27M16%209a5%205%200%200%201%200%206%27%2F%3E%3Cpath%20d%3D%27M19.364%2018.364a9%209%200%200%200%200-12.728%27%2F%3E%3C%2Fsvg%3E"); /* volume-2 */
+  --ds-icon-action-expand: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27m6%209%206%206%206-6%27%2F%3E%3C%2Fsvg%3E"); /* chevron-down */
+}
+.ds-icon {
+  width: var(--ds-icon-size, var(--ds-icon-size-md, 24px));
+  height: var(--ds-icon-size, var(--ds-icon-size-md, 24px));
+  stroke-width: var(--ds-icon-stroke, 2);
+  flex: none; display: inline-block; vertical-align: -0.2em; color: inherit;
+}
+.ds-icon--xs { --ds-icon-size: var(--ds-icon-size-xs, 16px); }
+.ds-icon--sm { --ds-icon-size: var(--ds-icon-size-sm, 20px); }
+.ds-icon--md { --ds-icon-size: var(--ds-icon-size-md, 24px); }
+.ds-icon--lg { --ds-icon-size: var(--ds-icon-size-lg, 32px); --ds-icon-stroke: var(--ds-icon-stroke-thin, 1.75); }
+.ds-icon--xl { --ds-icon-size: var(--ds-icon-size-xl, 48px); --ds-icon-stroke: var(--ds-icon-stroke-thin, 1.75); }
+.ds-icon--strong { --ds-icon-stroke: var(--ds-icon-stroke-strong, 2.5); }
+/* estados: cores semânticas já existentes; sempre acompanhadas de texto */
+.ds-icon--muted { color: var(--ds-icon-color-muted, #4b5661); }
+.ds-icon--success { color: var(--ds-icon-color-success, #2c5c4a); }
+.ds-icon--warning { color: var(--ds-icon-color-warning, #9a3b22); }
+.ds-icon--error { color: var(--ds-icon-color-error, #a12626); }
+.ds-icon--info { color: var(--ds-icon-color-info, #1c242b); }
+:disabled .ds-icon, [aria-disabled="true"] .ds-icon { opacity: .55; }
+.ds-icon--spin { animation: ds-icon-spin 1s linear infinite; }
+@keyframes ds-icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ds-icon--spin { animation: none; } }
+/* ícone + texto: o rótulo visível é o nome acessível */
+.ds-icon-label { display: inline-flex; align-items: center; gap: var(--ds-icon-gap, .5em); }
+/* ícone em pseudo-elemento (sem JS): background = cor do texto, recorte = desenho do Lucide */
+.ds-icon-mask, [data-icon-mask]::before {
+  content: ""; display: inline-block; flex: none;
+  width: var(--ds-icon-size, 1em); height: var(--ds-icon-size, 1em); vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: var(--ds-icon-mask) center / contain no-repeat; mask: var(--ds-icon-mask) center / contain no-repeat;
+}
+@media (forced-colors: active) { .ds-icon-mask, [data-icon-mask]::before { background-color: CanvasText; } }

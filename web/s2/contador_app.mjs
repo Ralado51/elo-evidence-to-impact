@@ -12,6 +12,21 @@ const $ = (id) => document.getElementById(id);
 const cv = $("skeleton"), ctx = cv.getContext("2d"), vid = $("cam");
 const btn = { start: $("btn-start"), demo: $("btn-demo"), cal: $("btn-calibrate"), reset: $("btn-reset"), stop: $("btn-stop") };
 
+// Hand-off to "Minha rotina": only when opened with ?return=rotina. Otherwise the page behaves as before.
+// With &demo=1 the hand-off keeps the demonstration mode of "Minha rotina" on the way back.
+const QUERY = new URLSearchParams(location.search);
+const RETURN_TO_ROTINA = QUERY.get("return") === "rotina";
+const RETURN_DEMO = RETURN_TO_ROTINA && QUERY.get("demo") === "1";
+const ROTINA_URL = RETURN_DEMO ? "/v3/rotina.html?demo=1" : "/v3/rotina.html";
+const RESULT_KEY = "elo_counter_result";
+if (RETURN_TO_ROTINA) {
+  document.querySelector(".ct-plan")?.removeAttribute("hidden");
+  // The way back is visible from the start (top of the page), not only after stopping the count.
+  $("back-rotina").hidden = false;
+  $("link-back-rotina").href = ROTINA_URL;
+  $("link-back-unused").href = ROTINA_URL;
+}
+
 let counter = C.createCounter(), events = [], mode = null; // "camera" | "demo" | null
 let landmarker = null, HL = null, stream = null, raf = null, t0 = 0, wake = null;
 let calibrating = false, calValues = [], calEnd = 0;
@@ -30,6 +45,7 @@ function renderResult() {
   tbody.textContent = "";
   box.dataset.resultReady = String(sum.reps > 0);
   $("ct-tiles").hidden = !sum.reps;
+  $("return-box").hidden = !(RETURN_TO_ROTINA && !mode && sum.reps > 0);
   if (!sum.reps) { box.textContent = t("ct.result.none"); table.hidden = true; return; }
   const dec = (x, d) => formatNumber(x, { minimumFractionDigits: d, maximumFractionDigits: d });
   $("tile-reps").textContent = String(sum.reps); $("tile-duration").textContent = dec(sum.meanDurationS, 1);
@@ -50,6 +66,7 @@ function renderResult() {
 
 function ui(v) {
   const reps = $("rep-count"); reps.textContent = String(counter.reps); reps.dataset.reps = String(counter.reps);
+  $("rep-label").textContent = t("ct.sec-contar.span", { n: counter.reps }); // "1 repetição" / "2 repetições"
   $("hand-indicator").dataset.hand = counter.state;
   $("stage").dataset.running = String(Boolean(mode));
   $("live-state").textContent = t("ct.state", { state: label("counter_state", counter.state) }) + (calibrating ? " · " + t("ct.state.calibrating") : "");
@@ -73,10 +90,10 @@ function finishCalibration() {
 }
 
 function draw(lm) {
-  ctx.fillStyle = "#262626"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#1c242b"; ctx.fillRect(0, 0, cv.width, cv.height);
   if (!lm || !HL) return;
   const W = cv.width, H = cv.height;
-  ctx.lineWidth = 3; ctx.strokeStyle = "#fff56b"; ctx.beginPath();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#9fd3bc"; ctx.beginPath();
   for (const c of HL.HAND_CONNECTIONS || []) { const a = lm[c.start], b = lm[c.end]; ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); }
   ctx.stroke(); ctx.fillStyle = "#ffffff";
   for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * W, p.y * H, 4, 0, 6.2832); ctx.fill(); }
@@ -84,9 +101,9 @@ function draw(lm) {
 
 function drawDemoHand(v) {
   // Abstract bar showing synthetic openness (no camera, no hand model).
-  ctx.fillStyle = "#262626"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#1c242b"; ctx.fillRect(0, 0, cv.width, cv.height);
   const frac = Math.max(0, Math.min(1, (v - 0.5) / 1.3));
-  ctx.fillStyle = "#fff56b"; ctx.fillRect(40, cv.height - 40 - frac * (cv.height - 80), cv.width - 80, frac * (cv.height - 80));
+  ctx.fillStyle = "#9fd3bc"; ctx.fillRect(40, cv.height - 40 - frac * (cv.height - 80), cv.width - 80, frac * (cv.height - 80));
 }
 
 function resetAll() { counter.clear(); events = []; ui(null); renderResult(); }
@@ -164,6 +181,11 @@ function stop() {
   if (was) announce(t("ct.announce.stopped"));
 }
 
+$("btn-use-result").addEventListener("click", () => {
+  const reps = summarize(events).reps;
+  try { sessionStorage.setItem(RESULT_KEY, JSON.stringify({ reps, at: new Date().toISOString(), source: "contador" })); } catch { /* storage unavailable: the result stays on screen */ }
+  location.href = ROTINA_URL;
+});
 btn.start.addEventListener("click", startCamera);
 btn.demo.addEventListener("click", startDemo);
 btn.stop.addEventListener("click", stop);

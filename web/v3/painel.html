@@ -11,6 +11,7 @@
 <link href="./ds/ds-tokens.css" rel="stylesheet"/>
 <link href="./ds/ds-components.css" rel="stylesheet"/>
 <link href="./ds/ds-shell.css" rel="stylesheet"/>
+<link href="./ds/ds-tabbar.css" rel="stylesheet"/>
 </head>
 <body data-ds="workspace">
 <a class="skip-link target" data-i18n="pn.root.a" href="#main">Pular para o conteúdo principal</a>
@@ -19,13 +20,14 @@
 <p class="painel-brand">Elo <span class="painel-brand-sub" data-i18n="pn.header.span">Painel do terapeuta</span></p>
 <p class="painel-badge" data-i18n="pn.demo-badge" id="demo-badge">[Dados sintéticos] Demonstração. Nenhum dado de pessoa real.</p>
 <nav aria-label="Seções do painel" class="painel-nav" data-i18n-attr="aria-label:pn.painel-nav.aria" id="painel-nav">
-<a class="target" data-i18n="pn.nav-entrar" href="#sec-entrar" id="nav-entrar">Entrar</a>
-<a class="target nav-case" data-i18n="pn.painel-nav.a" hidden="" href="#sec-resumo">Resumo</a>
-<a class="target nav-case" data-i18n="pn.painel-nav.a.2" hidden="" href="#sec-evolucao">Evolução</a>
-<a class="target nav-case" data-i18n="pn.painel-nav.a.3" hidden="" href="#sec-verificador">Verificador</a>
-<a class="target nav-case" data-i18n="pn.painel-nav.a.4" hidden="" href="#sec-linha-tempo">Linha do tempo</a>
+<a class="target" data-i18n="pn.nav-entrar" href="#sec-entrar" id="nav-entrar"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="xs"></span>Entrar</a>
+<a class="target nav-auth" data-i18n="pn.h-paciente" hidden="" href="#sec-paciente"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="xs"></span>Paciente</a>
+<a class="target nav-case" data-i18n="pn.painel-nav.a" hidden="" href="#sec-resumo"><span class="elo-icon" aria-hidden="true" data-icon="evidence.document" data-icon-size="xs"></span>Resumo</a>
+<a class="target nav-case" data-i18n="pn.painel-nav.a.2" hidden="" href="#sec-evolucao"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="xs"></span>Evolução</a>
+<a class="target nav-case" data-i18n="pn.painel-nav.a.3" hidden="" href="#sec-verificador"><span class="elo-icon" aria-hidden="true" data-icon="safety.ok" data-icon-size="xs"></span>Verificador</a>
+<a class="target nav-case" data-i18n="pn.painel-nav.a.4" hidden="" href="#sec-linha-tempo"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="xs"></span>Linha do tempo</a>
 </nav>
-<button class="btn btn-secondary target" data-i18n="pn.btn-signout" hidden="" id="btn-signout" type="button">Sair</button>
+<button class="btn btn-secondary target" data-i18n="pn.btn-signout" hidden="" id="btn-signout" type="button"><span class="elo-icon" aria-hidden="true" data-icon="action.logout" data-icon-size="sm"></span>Sair</button>
 </div>
 </header>
 <main class="painel-main" id="main" tabindex="-1">
@@ -34,7 +36,7 @@
 <p id="error-banner-text"></p>
 </section>
 <section aria-labelledby="h-entrar" class="elo-card" id="sec-entrar">
-<h2 data-i18n="pn.h-entrar" id="h-entrar">Entrar</h2>
+<h2 data-i18n="pn.h-entrar" id="h-entrar"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>Entrar</h2>
 <p class="elo-muted" data-i18n="pn.sec-entrar.p">Use as credenciais sintéticas de demonstração do servidor local.</p>
 <form id="form-signin" novalidate="">
 <div class="field-row">
@@ -47,18 +49,18 @@
 <input autocomplete="current-password" id="signin-password" name="password" required="" type="password"/>
 </div>
 </div>
-<button class="btn btn-primary target" data-i18n="pn.btn-signin" id="btn-signin" type="submit">Entrar</button>
+<button class="btn btn-primary target" data-i18n="pn.btn-signin" id="btn-signin" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>Entrar</button>
 </form>
 </section>
 <div hidden="" id="painel-conteudo">
-<section aria-labelledby="h-paciente" class="elo-card">
-<h2 data-i18n="pn.h-paciente" id="h-paciente">Paciente</h2>
+<section aria-labelledby="h-paciente" class="elo-card" id="sec-paciente">
+<h2 data-i18n="pn.h-paciente" id="h-paciente"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span>Paciente</h2>
 <form class="open-row" id="form-open" novalidate="">
 <div class="field">
 <label data-i18n="pn.label.participant-id" for="participant-id">Código do participante</label>
 <input autocomplete="off" id="participant-id" name="participant_id" placeholder="p_..." type="text"/>
 </div>
-<button class="btn btn-primary target" data-i18n="pn.btn-open" id="btn-open" type="submit">Abrir paciente</button>
+<button class="btn btn-primary target" data-i18n="pn.btn-open" id="btn-open" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.search" data-icon-size="sm"></span>Abrir paciente</button>
 </form>
 <div class="recents" hidden="" id="recents">
 <p class="elo-muted" data-i18n="pn.recents-label" id="recents-label">Abertos recentemente</p>
@@ -67,7 +69,7 @@
 </section>
 <div hidden="" id="paciente">
 <section aria-labelledby="h-resumo" class="elo-card patient-head" id="sec-resumo">
-<h2 data-i18n="pn.h-resumo" id="h-resumo">Resumo do caso</h2>
+<h2 data-i18n="pn.h-resumo" id="h-resumo"><span class="elo-icon" aria-hidden="true" data-icon="evidence.document" data-icon-size="sm"></span>Resumo do caso</h2>
 <p class="patient-name" id="patient-name"></p>
 <p class="elo-muted" id="patient-meta"></p>
 <p class="patient-goal" id="patient-goal"></p>
@@ -75,7 +77,7 @@
 <ul aria-label="Indicadores do caso" class="kpi-grid" data-i18n-attr="aria-label:pn.kpi-list.aria" id="kpi-list"></ul>
 </section>
 <section aria-labelledby="h-evolucao" class="elo-card" id="sec-evolucao">
-<h2 data-i18n="pn.h-evolucao" id="h-evolucao">Evolução da ajuda relatada</h2>
+<h2 data-i18n="pn.h-evolucao" id="h-evolucao"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span>Evolução da ajuda relatada</h2>
 <p class="headline" id="evolution-headline"></p>
 <figure class="chart-fig">
 <div aria-labelledby="evolution-chart-desc" class="chart" id="evolution-chart" role="img"></div>
@@ -85,15 +87,15 @@
 <p class="elo-muted limit-note" data-i18n="pn.sec-evolucao.p">Relato da própria pessoa; não é medida observada e não prova causa. A origem dos dados aparece em cada item.</p>
 </section>
 <section aria-labelledby="h-verificador" class="elo-card verify-card" id="sec-verificador">
-<h2 data-i18n="pn.h-verificador" id="h-verificador">Como o Elo impede exageros</h2>
+<h2 data-i18n="pn.h-verificador" id="h-verificador"><span class="elo-icon" aria-hidden="true" data-icon="safety.ok" data-icon-size="sm"></span>Como o Elo impede exageros</h2>
 <p class="elo-muted" data-i18n="pn.sec-verificador.p">Todo texto sobre o paciente é conferido por código determinístico contra as evidências registradas. Escolha uma sessão e compare uma afirmação fiel com uma exagerada.</p>
 <div class="field">
 <label data-i18n="pn.label.verify-session" for="verify-session">Sessão</label>
 <select id="verify-session"></select>
 </div>
 <div class="verify-actions">
-<button class="btn btn-secondary target" data-i18n="pn.btn-verify-true" id="btn-verify-true" type="button">Verificar afirmação fiel</button>
-<button class="btn btn-primary target" data-i18n="pn.btn-verify-false" id="btn-verify-false" type="button">Verificar afirmação exagerada</button>
+<button class="btn btn-secondary target" data-i18n="pn.btn-verify-true" id="btn-verify-true" type="button"><span class="elo-icon" aria-hidden="true" data-icon="evidence.checklist" data-icon-size="sm"></span>Verificar afirmação fiel</button>
+<button class="btn btn-primary target" data-i18n="pn.btn-verify-false" id="btn-verify-false" type="button"><span class="elo-icon" aria-hidden="true" data-icon="safety.warning" data-icon-size="sm"></span>Verificar afirmação exagerada</button>
 </div>
 <div class="verify-output" hidden="" id="verify-output">
 <p class="verify-label" data-i18n="pn.sec-verificador.p.2">Texto proposto</p>
@@ -101,8 +103,8 @@
 <div class="verdict" data-verdict="" id="verify-verdict"></div>
 </div>
 </section>
-<section aria-labelledby="h-registro" class="elo-card" id="sec-registro">
-<h2 data-i18n="pn.h-registro" id="h-registro">Sessões aprovadas para o resumo</h2>
+<section aria-labelledby="h-registro" class="elo-card" data-sec-group="sec-resumo" id="sec-registro">
+<h2 data-i18n="pn.h-registro" id="h-registro"><span class="elo-icon" aria-hidden="true" data-icon="evolution.reviewed" data-icon-size="sm"></span>Sessões aprovadas para o resumo</h2>
 <ol aria-label="Sessões aprovadas" class="session-list" data-i18n-attr="aria-label:pn.session-list.aria" id="session-list"></ol>
 <details class="texts">
 <summary class="target" data-i18n="pn.sec-registro.summary">Ver os textos aprovados, com as limitações de cada um</summary>
@@ -110,7 +112,7 @@
 </details>
 </section>
 <section aria-labelledby="h-linha-tempo" class="elo-card" id="sec-linha-tempo">
-<h2 data-i18n="pn.h-linha-tempo" id="h-linha-tempo">Linha do tempo</h2>
+<h2 data-i18n="pn.h-linha-tempo" id="h-linha-tempo"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="sm"></span>Linha do tempo</h2>
 <ol class="timeline" id="timeline-list"></ol>
 </section>
 </div>
@@ -121,5 +123,7 @@
 <p class="elo-muted" data-i18n="pn.footer.p">Elo — dados sintéticos de demonstração. O Elo apoia a documentação e não substitui o julgamento profissional.</p>
 </footer>
 <script src="./painel_app.mjs" type="module"></script>
+<script src="./demo_prefill.mjs" type="module"></script>
+<script src="./ds/icons.mjs" type="module"></script>
 </body>
 </html>

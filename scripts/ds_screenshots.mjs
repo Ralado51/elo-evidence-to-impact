@@ -29,7 +29,7 @@ for (const [vp, size] of Object.entries(VIEWPORTS)) {
   const page = await ctx.newPage();
   // 1 Home (landing — the visual reference) and the v3 base
   await page.goto(`${origin}/`); await page.waitForTimeout(400); await shot(page, vp, "home-landing");
-  await page.goto(`${origin}/v3/index.html`); await shot(page, vp, "v3-base-controles");
+  await page.goto(`${origin}/v3/componentes.html`); await shot(page, vp, "v3-base-controles");
   await page.goto(`${origin}/v3/ds/styleguide.html`); await shot(page, vp, "styleguide");
 
   // 2 Therapist

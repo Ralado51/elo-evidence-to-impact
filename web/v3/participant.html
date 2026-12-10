@@ -11,6 +11,8 @@
 <link href="./ds/ds-tokens.css" rel="stylesheet"/>
 <link href="./ds/ds-components.css" rel="stylesheet"/>
 <link href="./ds/ds-shell.css" rel="stylesheet"/>
+<link href="./ds/ds-mobile.css" rel="stylesheet"/>
+<link href="./ds/ds-tabbar.css" rel="stylesheet"/>
 </head>
 <body data-ds="guided">
 <a class="skip-link target" data-i18n="pa.root.a" href="#main">Pular para o conteúdo principal</a>
@@ -19,23 +21,32 @@
 <p class="site-brand" data-i18n="pa.header.p">Elo · Minha prática</p>
 <p class="step-lead"><span class="badge" data-i18n="pa.header.span">[Dados sintéticos]</span> <span data-i18n="pa.header.demo">Demonstração: nenhuma pessoa real. Sem câmera nem microfone.</span></p>
 <nav aria-label="Etapas da minha prática" class="participant-nav" data-i18n-attr="aria-label:pa.stepper.aria" id="stepper">
-<a class="target" href="#sec-signin"><span class="n">1</span> <span data-i18n="pa.nav.signin">Entrar</span></a>
-<a class="target" href="#sec-plan"><span class="n">2</span> <span data-i18n="pa.nav.plan">Meu plano</span></a>
-<a class="target" href="#sec-session"><span class="n">3</span> <span data-i18n="pa.nav.practice">Praticar</span></a>
-<a class="target" href="#sec-report"><span class="n">4</span> <span data-i18n="pa.nav.report">Relato</span></a>
-<a class="target" href="#sec-views"><span class="n">5</span> <span data-i18n="pa.nav.views">Evolução</span></a>
+<a class="target" href="#sec-signin"><span class="n">1</span> <span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="xs"></span><span data-i18n="pa.nav.signin">Entrar</span></a>
+<a class="target" href="#sec-plan"><span class="n">2</span> <span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="xs"></span><span data-i18n="pa.nav.plan">Meu plano</span></a>
+<a class="target" href="#sec-session"><span class="n">3</span> <span class="elo-icon" aria-hidden="true" data-icon="patient.play" data-icon-size="xs"></span><span data-i18n="pa.nav.practice">Praticar</span></a>
+<a class="target" href="#sec-report"><span class="n">4</span> <span class="elo-icon" aria-hidden="true" data-icon="nav.messages" data-icon-size="xs"></span><span data-i18n="pa.nav.report">Relato</span></a>
+<a class="target" href="#sec-views"><span class="n">5</span> <span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="xs"></span><span data-i18n="pa.nav.views">Evolução</span></a>
 </nav>
+<nav aria-labelledby="nav-more-title" class="ds-nav-more">
+<p class="ds-nav-more-title" data-i18n="pa.nav.more" id="nav-more-title">Mais</p>
+<a class="target" href="relogio.html"><span class="elo-icon" aria-hidden="true" data-icon="device.watch" data-icon-size="xs"></span><span data-i18n="pa.nav.watch">Relógio</span></a>
+<a class="target" href="acompanhamento.html"><span class="elo-icon" aria-hidden="true" data-icon="agent.companion" data-icon-size="xs"></span><span data-i18n="pa.nav.companion">Acompanhamento</span></a>
+</nav>
+<div class="ds-side-card">
+<p><strong data-i18n="pa.side.rotina_title">Minha rotina</strong> <span data-i18n="pa.side.rotina_text">O jeito mais simples de praticar.</span></p>
+<a class="btn btn-secondary target" data-i18n="pa.side.rotina_go" href="rotina.html" id="link-rotina">Ir para Minha rotina</a>
+</div>
 </div>
 </header>
 <main class="main" id="main" tabindex="-1">
-<h1 id="hero-title">Olá! Vamos praticar hoje?</h1>
-<p class="hero-lead" id="hero-lead">Entre com o código que seu terapeuta enviou. Leva menos de um minuto.</p>
+<h1 class="sr-only" id="hero-title">Olá! Vamos praticar hoje?</h1>
+<p class="hero-lead sr-only" id="hero-lead">Entre com o código que seu terapeuta enviou. Leva menos de um minuto.</p>
 <section aria-label="Estado da sessão do participante" class="status-bar" data-i18n-attr="aria-label:pa.main.section.aria">
 <div>
 <p data-i18n="pa.participant-session-status" id="participant-session-status">Você ainda não entrou. Comece pelo passo 1.</p>
 <p data-i18n="pa.practice-phase-status" id="practice-phase-status">Nenhuma sessão de prática iniciada.</p>
 </div>
-<button class="btn btn-secondary target" data-i18n="pa.btn-participant-signout" hidden="" id="btn-participant-signout" type="button">Sair</button>
+<button class="btn btn-secondary target" data-i18n="pa.btn-participant-signout" hidden="" id="btn-participant-signout" type="button"><span class="elo-icon" aria-hidden="true" data-icon="action.logout" data-icon-size="sm"></span>Sair</button>
 </section>
 <section class="banner banner-error" data-error-code="" hidden="" id="error-banner" tabindex="-1">
 <p id="error-banner-text"></p>
@@ -43,9 +54,21 @@
 <section class="banner banner-success" hidden="" id="success-banner">
 <p id="success-banner-text"></p>
 </section>
+<!-- Status de envio: fora das seções, visível em qualquer etapa (como os banners) -->
+<div aria-live="polite" class="result-box" id="sync-panel" hidden="">
+<p class="ds-sync-ok" id="sync-ok"><span class="elo-icon" aria-hidden="true" data-icon="safety.ok" data-icon-size="sm"></span><span data-i18n="pa.js.sync_ok_short">Tudo enviado</span></p>
+<h3 data-i18n="pa.js.sync_title" id="sync-title">Envio das atividades</h3>
+<p id="sync-status"></p>
+<p id="sync-notice"></p>
+<p data-i18n="pa.js.sync_loss_warning" id="sync-loss-warning">Atenção: se você fechar esta aba, as pendências guardadas aqui podem ser perdidas e será preciso um novo convite.</p>
+<div class="actions-row">
+<button class="btn btn-secondary target" data-i18n="pa.btn-sync-now" id="btn-sync-now" type="button"><span class="elo-icon" aria-hidden="true" data-icon="device.sync" data-icon-size="sm"></span>Enviar pendências</button>
+<button class="btn btn-secondary target" data-i18n="pa.btn-dismiss-report" hidden="" id="btn-dismiss-report" type="button">Dispensar relato</button>
+</div>
+</div>
 <!-- Etapa 1: Entrar com convite -->
 <section aria-labelledby="heading-signin" class="step-card" id="sec-signin">
-<h2 data-i18n="pa.heading-signin" id="heading-signin">1. Entrar</h2>
+<h2 data-i18n="pa.heading-signin" id="heading-signin"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>1. Entrar</h2>
 <p class="step-lead" data-i18n="pa.sec-signin.p">Cole o código de convite que seu terapeuta enviou.</p>
 <form id="form-invite-signin" novalidate="">
 <div class="field">
@@ -53,48 +76,49 @@
 <input autocomplete="off" id="invite-token" name="invite_token" required="" type="text"/>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-invite-signin" id="btn-invite-signin" type="submit">Entrar com convite</button>
+<button class="btn btn-primary target" data-i18n="pa.btn-invite-signin" id="btn-invite-signin" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>Entrar com convite</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="signin-result"></div>
 </section>
 <!-- Etapa 2: Prescrição atual e metas -->
 <section aria-labelledby="heading-plan" class="step-card" id="sec-plan">
-<h2 data-i18n="pa.heading-plan" id="heading-plan">2. Meu plano</h2>
+<h2 data-i18n="pa.heading-plan" id="heading-plan"><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span>2. Meu plano</h2>
 <p class="step-lead" data-i18n="pa.sec-plan.p">O que seu terapeuta combinou com você. Nesta prática você só conta como foi: nada de câmera ou microfone.</p>
-<div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-load-plan" id="btn-load-plan" type="button">Ver meu plano</button>
+<div class="actions-row ds-refresh-row">
+<button class="btn btn-secondary target" data-i18n="pa.btn-load-plan" id="btn-load-plan" type="button"><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span>Ver meu plano</button>
 </div>
+<p class="step-lead" hidden="" id="plan-updated" role="status"></p>
 <div class="result-box" hidden="" id="prescription-view"></div>
 <div class="sub-panel" hidden="" id="goals-panel">
 <h3 data-i18n="pa.sec-plan.h3">Minhas metas</h3>
 <ul aria-label="Lista de metas do participante" class="card-list" data-i18n-attr="aria-label:pa.goals-list.aria" id="goals-list"></ul>
 </div>
+<p class="ds-only-mobile"><a class="btn btn-secondary target" data-i18n="pa.sec-session.rotina_link" href="rotina.html">Abrir Minha rotina</a></p>
 </section>
 <!-- Etapa 3: Praticar "Organizar a mesa" (apenas relato) -->
 <section aria-labelledby="heading-session" class="step-card" id="sec-session">
-<h2 data-i18n="pa.heading-session" id="heading-session">3. Praticar: organizar a mesa</h2>
+<h2 data-i18n="pa.heading-session" id="heading-session"><span class="elo-icon" aria-hidden="true" data-icon="patient.play" data-icon-size="sm"></span>3. Praticar: organizar a mesa</h2>
+<p class="banner banner-info" id="rotina-note"><span data-i18n="pa.sec-session.rotina">Para praticar no dia a dia, use Minha rotina: ela abre o contador da câmera e registra o resultado.</span> <a class="target" data-i18n="pa.sec-session.rotina_link" href="rotina.html">Abrir Minha rotina</a></p>
 <p class="step-lead" data-i18n="pa.sec-session.p">Vá no seu ritmo. Se sentir dor ou cansaço, pare a qualquer momento: um toque basta.</p>
 <ol class="guide-list" id="activity-guide"></ol>
 <div id="instruction-audio" class="ds-audio-card" hidden="">
 <div class="actions-row">
-<button id="instruction-audio-start" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_start">Ouvir instruções</button>
-<button id="instruction-audio-repeat" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_repeat">Repetir instruções</button>
-<button id="instruction-audio-stop" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_stop">Interromper áudio</button>
+<button id="instruction-audio-start" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_start"><span class="elo-icon" aria-hidden="true" data-icon="device.audio" data-icon-size="sm"></span>Ouvir instruções</button>
+<button id="instruction-audio-repeat" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_repeat"><span class="elo-icon" aria-hidden="true" data-icon="patient.restart" data-icon-size="sm"></span>Repetir instruções</button>
+<button id="instruction-audio-stop" class="btn btn-secondary target" type="button" data-i18n="pa.s4.audio_stop"><span class="elo-icon" aria-hidden="true" data-icon="patient.stop" data-icon-size="sm"></span>Interromper áudio</button>
 </div>
 <p id="instruction-audio-status" role="status"></p>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-session-start" id="btn-session-start" type="button">Iniciar sessão</button>
-<button class="btn btn-secondary target" data-i18n="pa.btn-session-end" disabled="" id="btn-session-end" type="button">Concluir sessão</button>
-<button class="btn btn-stop target" data-i18n="pa.btn-stop-pain" disabled="" id="btn-stop-pain" type="button">Parar por dor</button>
-<button class="btn btn-stop target" data-i18n="pa.btn-stop-fatigue" disabled="" id="btn-stop-fatigue" type="button">Parar por cansaço</button>
+<button class="btn btn-primary target" data-i18n="pa.btn-session-start" id="btn-session-start" type="button"><span class="elo-icon" aria-hidden="true" data-icon="patient.play" data-icon-size="sm"></span>Iniciar sessão</button>
+<button class="btn btn-secondary target" data-i18n="pa.btn-session-end" disabled="" hidden="" id="btn-session-end" type="button"><span class="elo-icon" aria-hidden="true" data-icon="patient.done" data-icon-size="sm"></span>Concluir sessão</button>
+<button class="btn btn-stop target" data-i18n="pa.btn-stop-pain" disabled="" hidden="" id="btn-stop-pain" type="button"><span class="elo-icon" aria-hidden="true" data-icon="patient.stop" data-icon-size="sm"></span>Parar por dor</button>
+<button class="btn btn-stop target" data-i18n="pa.btn-stop-fatigue" disabled="" hidden="" id="btn-stop-fatigue" type="button"><span class="elo-icon" aria-hidden="true" data-icon="patient.stop" data-icon-size="sm"></span>Parar por cansaço</button>
 </div>
 <div class="result-box" hidden="" id="session-result"></div>
 <div class="result-box ds-mesa-panel" hidden="" id="activity-panel">
-<h3 data-i18n="pa.act.title">Atividade com contagem (experimental)</h3>
-<p data-i18n="pa.act.notice">Contagem experimental, sem valor clínico e sem uso com dados reais. Nenhuma imagem é guardada nem enviada.</p>
-<div class="ds-mesa-hero">
+<div class="ds-mesa-hero" hidden="" id="act-hero">
 <p id="act-dose"></p>
 <ol aria-hidden="true" class="ds-mesa" id="act-mesa"></ol>
 <progress id="act-progress" max="1" value="0" aria-labelledby="act-progress-text"></progress>
@@ -105,37 +129,38 @@
 <video id="act-cam" muted="" playsinline="" hidden="" aria-label="Pré-visualização local da câmera"></video>
 <canvas aria-hidden="true" hidden="" id="act-landmarks"></canvas>
 </div>
-
+<details class="ds-fold ds-camera-fold" id="camera-details">
+<summary data-i18n="pa.act.cam_fold">Contar com a câmera (experimental)</summary>
+<h3 class="sr-only" data-i18n="pa.act.title">Atividade com contagem (experimental)</h3>
+<p data-i18n="pa.act.notice">Contagem experimental, sem valor clínico e sem uso com dados reais. Nenhuma imagem é guardada nem enviada.</p>
+<div class="ds-controls">
+<p id="act-camera-status" aria-live="polite" data-i18n="pa.act.camera_ready_hint">A câmera é lida só neste navegador. Nenhuma imagem ou ponto da mão é guardado ou enviado; só números derivados (ciclos, tempos) entram no registro. Você pode parar a qualquer momento ou usar o autorrelato.</p>
+<label class="ds-check" for="act-camera-consent"><input id="act-camera-consent" type="checkbox"/> <span data-i18n="pa.act.camera_consent">Autorizo o uso da câmera neste teste experimental</span></label>
 <div class="ds-capture-tools">
 <label for="act-device" data-i18n="pa.act.device">Câmera</label>
 <select id="act-device"><option data-i18n="pa.act.device_default" value="">Câmera padrão</option></select>
 </div>
-<div class="ds-controls">
-<h4 data-i18n="pa.act.cam_label">Câmera local (experimental)</h4>
-<p id="act-camera-status" aria-live="polite" data-i18n="pa.act.camera_ready_hint">A câmera é lida só neste navegador. Nenhuma imagem ou ponto da mão é guardado ou enviado; só números derivados (ciclos, tempos) entram no registro. Você pode parar a qualquer momento ou usar o autorrelato.</p>
-<label><input id="act-camera-consent" type="checkbox"/> <span data-i18n="pa.act.camera_consent">Autorizo o uso da câmera neste teste experimental</span></label>
 <div class="actions-row ds-controls-main">
-<button class="btn btn-primary target" data-i18n="pa.act.btn_camera" id="btn-act-camera" type="button">Iniciar atividade com a câmera</button>
-<button class="btn btn-secondary target" data-i18n="pa.act.btn_cal_open" disabled="" id="btn-act-cal-open" type="button">Calibrar: mão aberta</button>
-<button class="btn btn-secondary target" data-i18n="pa.act.btn_cal_closed" disabled="" id="btn-act-cal-closed" type="button">Calibrar: mão fechada</button>
-<button class="btn btn-secondary target" data-i18n="pa.act.btn_start" disabled="" id="btn-act-start" type="button">Começar a contar</button>
+<button class="btn btn-primary target" data-i18n="pa.act.btn_camera" id="btn-act-camera" type="button"><span class="elo-icon" aria-hidden="true" data-icon="device.camera" data-icon-size="sm"></span>Iniciar atividade com a câmera</button>
+<button class="btn btn-secondary target" data-i18n="pa.act.btn_cal_open" disabled="" id="btn-act-cal-open" type="button"><span class="elo-icon" aria-hidden="true" data-icon="to.hand" data-icon-size="sm"></span>Calibrar: mão aberta</button>
+<button class="btn btn-secondary target" data-i18n="pa.act.btn_cal_closed" disabled="" id="btn-act-cal-closed" type="button"><span class="elo-icon" aria-hidden="true" data-icon="to.grip" data-icon-size="sm"></span>Calibrar: mão fechada</button>
+<button class="btn btn-secondary target" data-i18n="pa.act.btn_start" disabled="" id="btn-act-start" type="button"><span class="elo-icon" aria-hidden="true" data-icon="patient.play" data-icon-size="sm"></span>Começar a contar</button>
 </div>
 <div class="actions-row ds-controls-secondary">
-<button class="btn btn-secondary target" data-i18n="pa.act.btn_revoke" disabled="" id="btn-act-revoke" type="button">Parar a câmera e revogar a autorização</button>
+<button class="btn btn-secondary target" data-i18n="pa.act.btn_revoke" disabled="" id="btn-act-revoke" type="button"><span class="elo-icon" aria-hidden="true" data-icon="device.camera_off" data-icon-size="sm"></span>Parar a câmera e revogar a autorização</button>
 </div>
 </div>
-<details class="ds-fold">
-<summary data-i18n="pa.act.cam_label_guide">Como fazer</summary>
 <ol class="guide-list">
 <li data-i18n="pa.act.instr1">1. Inicie a atividade e faça a calibração com a mão aberta e depois fechada.</li>
 <li data-i18n="pa.act.instr2">2. Comece a contar e repita abrir e fechar a mão, no seu ritmo.</li>
 <li data-i18n="pa.act.instr3">3. Se sentir dor ou cansaço, pare a qualquer momento com os botões de parar acima.</li>
 </ol>
 </details>
-<details class="ds-fold ds-sim" open="">
-<summary data-i18n="pa.act.sim_label">Modo de simulação (teste, sem câmera)</summary>
+<details class="ds-fold ds-sim" id="sim-details">
+<summary data-i18n="pa.act.test_fold">Para testes</summary>
+<p class="step-lead" data-i18n="pa.act.sim_label">Modo de simulação (teste, sem câmera)</p>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.act.btn_begin" id="btn-act-begin" type="button">Iniciar atividade (simulação)</button>
+<button class="btn btn-primary target" data-i18n="pa.act.btn_begin" id="btn-act-begin" type="button"><span class="elo-icon" aria-hidden="true" data-icon="to.play" data-icon-size="sm"></span>Iniciar atividade (simulação)</button>
 <button class="btn btn-secondary target" data-i18n="pa.act.btn_calibrate" disabled="" id="btn-act-calibrate" type="button">Calibrar (simulação)</button>
 </div>
 <div class="actions-row">
@@ -145,21 +170,11 @@
 </div>
 </details>
 </div>
-<div aria-live="polite" class="result-box" id="sync-panel" hidden="">
-<h3 data-i18n="pa.js.sync_title" id="sync-title">Envio das atividades</h3>
-<p id="sync-status"></p>
-<p id="sync-notice"></p>
-<p data-i18n="pa.js.sync_loss_warning" id="sync-loss-warning">Atenção: se você fechar esta aba, as pendências guardadas aqui podem ser perdidas e será preciso um novo convite.</p>
-<div class="actions-row">
-<button class="btn btn-secondary target" data-i18n="pa.btn-sync-now" id="btn-sync-now" type="button">Enviar pendências</button>
-<button class="btn btn-secondary target" data-i18n="pa.btn-dismiss-report" hidden="" id="btn-dismiss-report" type="button">Dispensar relato</button>
-</div>
-</div>
 
 </section>
 <!-- Etapa 4: Relato básico sem digitação -->
 <section aria-labelledby="heading-report" class="step-card" id="sec-report">
-<h2 data-i18n="pa.heading-report" id="heading-report">4. Como foi?</h2>
+<h2 data-i18n="pa.heading-report" id="heading-report"><span class="elo-icon" aria-hidden="true" data-icon="nav.messages" data-icon-size="sm"></span>4. Como foi?</h2>
 <p class="step-lead" data-i18n="pa.sec-report.p">Duas perguntas rápidas. É só tocar na resposta, sem digitar.</p>
 <form id="form-report" novalidate="">
 <fieldset class="choice-fieldset">
@@ -182,47 +197,48 @@
 </fieldset>
 <p class="step-lead" data-i18n="pa.report-gate-status" id="report-gate-status">Termine a prática (passo 3) e responda às duas perguntas para enviar.</p>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-submit-report" disabled="" id="btn-submit-report" type="submit">Enviar meu relato</button>
+<button class="btn btn-primary target" data-i18n="pa.btn-submit-report" disabled="" id="btn-submit-report" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.publish" data-icon-size="sm"></span>Enviar meu relato</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="report-result"></div>
 </section>
 <!-- Etapa 5: Resumo e evolução simplificada -->
 <section aria-labelledby="heading-views" class="step-card" id="sec-views">
-<h2 data-i18n="pa.heading-views" id="heading-views">5. Minha evolução</h2>
-<p class="step-lead" data-i18n="pa.sec-views.p">O resumo e a evolução que seu terapeuta liberou para você. Ele passa os códigos abaixo.</p>
+<h2 data-i18n="pa.heading-views" id="heading-views"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span>5. Minha evolução</h2>
+<p class="step-lead" data-i18n="pa.sec-views.p">O resumo e a evolução que seu terapeuta liberou para você.</p>
 <p class="step-lead" data-i18n="pa.publication-status" id="publication-status">Entre para ver o que seu terapeuta liberou.</p>
 <ul aria-label="Publicações liberadas para você" class="card-list" data-i18n-attr="aria-label:pa.publication-list.aria" id="publication-list"></ul>
-<div class="sub-panel">
-<h3 data-i18n="pa.sec-views.h3">Meu resumo</h3>
+<details class="ds-fold" id="code-details">
+<summary data-i18n="pa.sec-views.code">Tenho um código</summary>
+<p class="step-lead" data-i18n="pa.sec-views.code_lead">Use só se o seu terapeuta passou um código de resumo ou de evolução.</p>
 <form id="form-open-summary" novalidate="">
 <div class="field">
 <label data-i18n="pa.label.summary-id-input" for="summary-id-input">Código do resumo</label>
 <input id="summary-id-input" name="summary_id" placeholder="sum_..." type="text"/>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-open-summary" id="btn-open-summary" type="submit">Ver resumo</button>
+<button class="btn btn-primary target" data-i18n="pa.btn-open-summary" id="btn-open-summary" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="evidence.document" data-icon-size="sm"></span>Ver resumo</button>
 </div>
 </form>
-<div class="result-box" hidden="" id="summary-view"></div>
-</div>
-<div class="sub-panel">
-<h3 data-i18n="pa.sec-views.h3.2">Minha evolução</h3>
 <form id="form-open-evolution" novalidate="">
 <div class="field">
 <label data-i18n="pa.label.evolution-id-input" for="evolution-id-input">Código da evolução</label>
 <input id="evolution-id-input" name="evolution_id" placeholder="evo_..." type="text"/>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="pa.btn-open-evolution" id="btn-open-evolution" type="submit">Ver evolução</button>
+<button class="btn btn-primary target" data-i18n="pa.btn-open-evolution" id="btn-open-evolution" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span>Ver evolução</button>
 </div>
 </form>
+</details>
+<div class="result-box" hidden="" id="summary-view"></div>
 <div class="result-box" hidden="" id="evolution-view"></div>
-</div>
+<p class="ds-only-mobile ds-mobile-links"><a class="btn btn-secondary target" data-i18n="pa.nav.watch" href="relogio.html">Relógio</a> <a class="btn btn-secondary target" data-i18n="pa.nav.companion" href="acompanhamento.html">Acompanhamento</a></p>
 </section>
 </main>
 <div aria-atomic="true" aria-live="polite" class="sr-only" id="elo-live-region" role="status"></div>
 <script src="./participant_app.mjs" type="module"></script>
 <script src="./participant_stage.mjs" type="module"></script>
+<script src="./ds/icons.mjs" type="module"></script>
+<script src="./ds/ds-mobile.mjs" type="module"></script>
 </body>
 </html>

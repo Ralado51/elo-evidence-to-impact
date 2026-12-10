@@ -161,7 +161,7 @@
   display: inline-flex; align-items: center; gap: var(--elo-space-2);
   padding: var(--elo-space-1) var(--elo-space-3);
   border: var(--elo-border-width) solid var(--elo-color-border);
-  border-radius: 999px;
+  border-radius: var(--elo-radius-md);
   font-size: var(--elo-font-size-sm);
   font-weight: 600;
   background-color: var(--elo-bg-surface);

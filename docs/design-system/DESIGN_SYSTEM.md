@@ -1,3 +1,51 @@
+# Elo Design System v0.2 — identidade Soft-Tech (08/12/2026)
+
+Fonte: documento "2026.12.08_ELLO-IDENTIDADE-VISUAL". Branch de trabalho `next/visao-agentic` (stack `next.eloterapia.com.br`). Dados sintéticos. A v0.1 (abaixo) continua valendo para estrutura, densidades e regras; o que muda é a identidade e os componentes de celular.
+
+## Iconografia (v0.2.1, 09/12/2026)
+
+Ícones só do Lucide 1.89.0, por chave semântica (`ds/icon-catalog.mjs`) e um componente (`ds/icons.mjs`); tokens `--ds-icon-*` em `ds-tokens.css`. Detalhes, inventário e telas alteradas: [ICONOGRAFIA.md](ICONOGRAFIA.md).
+
+## Paleta
+| Papel | Cor | Uso | Contraste |
+|---|---|---|---|
+| Primária | sálvia `#3F7A63` | botões principais, abas ativas, links de ação | branco por cima 5,0:1; sobre off-white 4,8:1 |
+| Primária hover | `#326351` | hover do botão principal | branco por cima 6,9:1 |
+| Destaque sobre escuro | sálvia claro `#9FD3BC` | item selecionado, foco, realce no cabeçalho | 9,4:1 com grafite |
+| Realce claro | `#E3EFE9` | hover, caixa de resultado, guias | grafite por cima 13,3:1 |
+| Secundária | areia `#EFECE6` | cards, áreas secundárias, autorização compacta | grafite por cima 13,3:1 |
+| Texto e escuro | grafite `#1C242B` | texto, cabeçalho, barra de sessão, botão Parar | 14,9:1 sobre off-white |
+| Atenção | coral `#E27D60` | fundo de etiqueta, sempre com texto grafite | 5,5:1 |
+| Atenção (texto/borda) | `#9A3B22` / `#C4583A` | texto e borda de alertas sobre fundo claro | 6,9:1 / 4,4:1 sobre branco |
+| Fundo | off-white `#F8F9FA` | fundo das telas | — |
+| Texto secundário | `#4B5661` | apoio, legendas | 7,5:1 sobre branco |
+
+Decisões de acessibilidade: o coral original (2,9:1 sobre branco) não é usado como texto nem como borda; o sálvia original não é usado como destaque sobre o grafite (3,1:1). Todos os pares estão em `scripts/ds_contrast.mjs` e passam AA.
+
+## Tipografia e forma
+Inter no texto, Plus Jakarta Sans nos títulos (Google Fonts, com `system-ui` de reserva). Cantos de 6 px em botões, cards, chips e etiquetas (4 px em elementos pequenos, 8 px em painéis grandes; aprovado em 09/12/2026, meio-termo entre o arredondado e o reto); só ícones redondos e bolinhas de status continuam circulares; os botões deixaram de ser pílulas. Sombra suave em cards.
+
+## Marca
+O "#" da marca virou dois elos entrelaçados: as barras inclinadas formam um elo de pé (sálvia), as horizontais um elo deitado (grafite ou branco); cada elo passa por cima e por baixo do outro. A silhueta do "#" continua reconhecível. Aplicada no cabeçalho de todos os portais (`.site-brand::before`), na landing e no canvas de logo.
+
+## Componentes de celular (≤ 640 px)
+| Componente | Onde | Arquivo |
+|---|---|---|
+| Etapas em acordeão (só a atual aberta; abre por menu, âncora ou foco) | portais do participante e da terapeuta | `web/v3/ds/ds-mobile.css`, `ds-mobile.mjs` |
+| Cabeçalho compacto e etapas em linha rolável | portais, contador, guia | `ds-mobile.css` |
+| Respostas por toque (chips: atividade, dor 0–10, cansaço) | Acompanhamento | `web/v3/agentic.css` (`.chip`) |
+| Barra de ação fixa no rodapé | Acompanhamento, Relógio, sessão de câmera | `agentic.css` (`.actionbar`), `web/s2/contador.css` (`.ct-bar`) |
+| Tela de câmera em dois estados (desligada / contando) e contador compacto | contador | `web/s2/contador.css` |
+| Autorização compacta no fim da tela | Relógio, Acompanhamento | `agentic.css` (`.card.compact`) |
+| Tabelas em cartões empilhados com rótulo | Relógio, Entre sessões | `agentic.css` (`table.stack`) |
+
+Regras: o que importa no topo; uma ação principal ao alcance do polegar; respostas por toque em vez de menus; alvos ≥ 44 px; campos com fonte de 16 px (evita zoom no iPhone); nada de rolagem lateral da página.
+
+## Medições (390 px)
+Portal da terapeuta 8.063 → 2.722 px de altura; participante 6.499 → 4.360 px; Relógio 1.259 → 889 px; "Ligar a câmera" passou para 412 px do topo.
+
+---
+
 # Elo Design System v0.1
 
 Branch `research/frontend-v3` (from ARQ-04 candidate `b1e7a51`, which is **not modified**). Synthetic data only. No framework, no contract change, no JavaScript change.

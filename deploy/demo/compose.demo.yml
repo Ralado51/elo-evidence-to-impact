@@ -1,0 +1,54 @@
+# Public demo of Elo (synthetic data only), as a Portainer Git stack behind the existing Traefik.
+# Compose file path in Portainer: deploy/demo/compose.demo.yml   (build context = repository root)
+# Stack environment (secrets go here, never in the repo):
+#   DEMO_DOMAIN          (demo.eloterapia.com.br)   DNS A record must point to the VPS
+#   TRAEFIK_ENTRYPOINT   (websecure)   CERT_RESOLVER (leresolver)   TRAEFIK_NETWORK (proxy)
+#   DEMO_USER (terapeuta_demo)   DEMO_PASSWORD (required: set a strong password; share only with the jury)
+# HTTPS is mandatory: browsers block the camera on plain http.
+services:
+  api:
+    build:
+      context: ../../api
+    restart: unless-stopped
+    # --proxy-headers: the per-client rate limit must see the visitor IP (X-Forwarded-For), not the gateway's.
+    command: ["python","-m","uvicorn","elo.api:app_factory","--factory","--host","0.0.0.0","--port","8000","--app-dir","src","--proxy-headers","--forwarded-allow-ips","*"]
+    environment:
+      ELO_DATA_DIR: /data
+      ELO_V3_DATA_ORIGIN: synthetic_fixture
+      ELO_V3_THERAPIST_SEEDS: '[{"therapist_id":"t_demo01","username":"${DEMO_USER:-terapeuta_demo}","password":"${DEMO_PASSWORD:?set DEMO_PASSWORD}","org_id":"o_demo01","display_label":"Terapeuta Sintético Demo"}]'
+    volumes:
+      - elo_demo_data:/data
+    networks: [demo_internal]
+    # no published ports and no Traefik labels: reachable only through the gateway
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/demo/Dockerfile.gateway
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      # Public synthetic demo: pre-fills the therapist sign-in form (set both, or leave empty for no prefill).
+      ELO_DEMO_PREFILL_USER: ${DEMO_USER:-terapeuta_demo}
+      ELO_DEMO_PREFILL_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
+    networks: [demo_internal, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
+      - traefik.http.routers.elo-demo.rule=Host(`${DEMO_DOMAIN:-demo.eloterapia.com.br}`)
+      - traefik.http.routers.elo-demo.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.elo-demo.tls=true
+      - traefik.http.routers.elo-demo.tls.certresolver=${CERT_RESOLVER:-leresolver}
+      - traefik.http.routers.elo-demo.middlewares=elo-demo-headers
+      - traefik.http.middlewares.elo-demo-headers.headers.customresponseheaders.Permissions-Policy=camera=(self)
+      - traefik.http.middlewares.elo-demo-headers.headers.customresponseheaders.X-Content-Type-Options=nosniff
+      - traefik.http.services.elo-demo.loadbalancer.server.port=8080
+
+volumes:
+  elo_demo_data:
+
+networks:
+  demo_internal:
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}

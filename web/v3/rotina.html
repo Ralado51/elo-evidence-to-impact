@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Elo — Minha rotina</title>
+<link href="./tokens.css" rel="stylesheet"/>
+<link href="./base.css" rel="stylesheet"/>
+<link href="./ds/ds-tokens.css" rel="stylesheet"/>
+<link href="./ds/ds-components.css" rel="stylesheet"/>
+<link href="./ds/ds-mobile.css" rel="stylesheet"/>
+<link href="./rotina.css" rel="stylesheet"/>
+</head>
+<body class="ro" data-ds="guided">
+<a class="skip-link target" href="#main">Pular para o conteúdo principal</a>
+<div class="ro-demo-strip" hidden="" id="demo-strip" role="note"><p id="demo-strip-text"></p><button class="btn btn-secondary target" id="btn-demo-reset" type="button">Recomeçar</button></div>
+<header class="ro-header">
+<div class="ro-header-inner">
+<p class="ro-brand">Elo · Minha rotina</p>
+<nav aria-label="Navegação do aplicativo" class="ro-header-actions">
+<a class="btn btn-secondary target" href="participant.html" id="link-modo-completo">Modo completo</a>
+<button class="btn btn-secondary target" hidden="" id="btn-sair" type="button">Sair</button>
+</nav>
+</div>
+<p class="ro-demo"><span class="badge">[Dados sintéticos]</span> Demonstração: nenhuma pessoa real.</p>
+</header>
+<main class="main ro-main" id="main" tabindex="-1">
+<div class="banner banner-info" hidden="" id="msg"><p id="msg-text"></p></div>
+
+<!-- 1. Entrar -->
+<section aria-labelledby="h-entrar" class="ro-screen" data-screen="entrar" hidden="" id="screen-entrar">
+<h1 id="h-entrar" tabindex="-1">Entrar</h1>
+<p class="step-lead">Digite o código que sua terapeuta enviou. Ele pode estar em uma mensagem ou em um QR code.</p>
+<p class="ro-hint" hidden="" id="entrar-counter-note" role="status"></p>
+<p class="ro-hint">Quer só conhecer? <a href="rotina.html?demo=1">Experimentar a demonstração, sem login</a>.</p>
+<form id="form-entrar" novalidate="">
+<div class="field">
+<label for="code">Código da sua terapeuta</label>
+<input aria-describedby="code-error" autocapitalize="none" autocomplete="off" class="ro-code" id="code" name="code" spellcheck="false" type="text"/>
+<p class="field-error" hidden="" id="code-error"></p>
+</div>
+<div class="actions-row">
+<button class="btn btn-primary target" id="btn-entrar" type="submit">Entrar</button>
+</div>
+</form>
+</section>
+
+<!-- 2. Minha rotina -->
+<section aria-labelledby="h-rotina" class="ro-screen" data-screen="rotina" hidden="" id="screen-rotina">
+<h1 id="h-rotina" tabindex="-1">Minha rotina</h1>
+<p class="step-lead" id="ro-hello"></p>
+<div id="rotina-body"></div>
+</section>
+
+<!-- 3. Atividade -->
+<section aria-labelledby="h-atividade" class="ro-screen" data-screen="atividade" hidden="" id="screen-atividade">
+<h1 id="h-atividade" tabindex="-1">Atividade</h1>
+<div id="atividade-body"></div>
+</section>
+
+<!-- 3b. Meu plano -->
+<section aria-labelledby="h-plano" class="ro-screen" data-screen="plano" hidden="" id="screen-plano">
+<h1 id="h-plano" tabindex="-1">Meu plano</h1>
+<div id="plano-body"></div>
+</section>
+
+<!-- 4. Concluir -->
+<section aria-labelledby="h-concluir" class="ro-screen" data-screen="concluir" hidden="" id="screen-concluir">
+<h1 id="h-concluir" tabindex="-1">Concluir atividade</h1>
+<div id="concluir-body"></div>
+</section>
+
+<!-- 5. Pronto -->
+<section aria-labelledby="h-pronto" class="ro-screen" data-screen="pronto" hidden="" id="screen-pronto">
+<h1 id="h-pronto" tabindex="-1">Atividade registrada</h1>
+<div id="pronto-body"></div>
+</section>
+</main>
+<div aria-atomic="true" aria-live="polite" class="sr-only" id="elo-live-region" role="status"></div>
+<script src="./rotina.mjs" type="module"></script>
+</body>
+</html>

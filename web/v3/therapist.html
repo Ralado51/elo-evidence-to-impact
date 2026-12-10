@@ -11,6 +11,8 @@
 <link href="./ds/ds-tokens.css" rel="stylesheet"/>
 <link href="./ds/ds-components.css" rel="stylesheet"/>
 <link href="./ds/ds-shell.css" rel="stylesheet"/>
+<link href="./ds/ds-mobile.css" rel="stylesheet"/>
+<link href="./ds/ds-tabbar.css" rel="stylesheet"/>
 </head>
 <body data-ds="workspace">
 <a class="skip-link target" data-i18n="th.root.a" href="#main">Pular para o conteúdo principal</a>
@@ -19,14 +21,15 @@
 <p class="site-brand" data-i18n="th.header.p">Elo — Área do terapeuta</p>
 <p class="step-lead" data-i18n="th.header.p.2">[Dados sintéticos] • Prática por autorrelato</p>
 <nav aria-label="Etapas da jornada do terapeuta" class="therapist-nav" data-i18n-attr="aria-label:th.header.nav.aria">
-<a class="target" data-i18n="th.nav.a" href="#sec-signin">1. Entrar</a>
-<a class="target" data-i18n="th.nav.a.2" href="#sec-participant">2. Participante</a>
-<a class="target" data-i18n="th.nav.a.3" href="#sec-assessment">3. Avaliação</a>
-<a class="target" data-i18n="th.nav.a.4" href="#sec-goal">4. Meta</a>
-<a class="target" data-i18n="th.nav.a.5" href="#sec-prescription">5. Prescrição</a>
-<a class="target" data-i18n="th.nav.a.6" href="#sec-facts">6. Evidências e revisão</a>
-<a class="target" data-i18n="th.nav.a.7" href="#sec-publications">7. Resumo e evolução</a>
-<a class="target" data-i18n="th.nav.a.8" href="#sec-timeline">8. Linha do tempo</a>
+<a class="target" data-i18n="th.nav.a" href="#sec-signin"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="xs"></span>1. Entrar</a>
+<a class="target" data-i18n="th.nav.a.2" href="#sec-participant"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="xs"></span>2. Participante</a>
+<a class="target" data-i18n="th.nav.a.3" href="#sec-assessment"><span class="elo-icon" aria-hidden="true" data-icon="to.clinical" data-icon-size="xs"></span>3. Avaliação</a>
+<a class="target" data-i18n="th.nav.a.4" href="#sec-goal"><span class="elo-icon" aria-hidden="true" data-icon="to.goal" data-icon-size="xs"></span>4. Meta</a>
+<a class="target" data-i18n="th.nav.a.5" href="#sec-prescription"><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="xs"></span>5. Prescrição</a>
+<a class="target" data-i18n="th.nav.a.6" href="#sec-facts"><span class="elo-icon" aria-hidden="true" data-icon="evidence.lookup" data-icon-size="xs"></span>6. Evidências e revisão</a>
+<a class="target" data-i18n="th.nav.a.7" href="#sec-publications"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="xs"></span>7. Resumo e evolução</a>
+<a class="target" data-i18n="th.nav.a.8" href="#sec-timeline"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="xs"></span>8. Linha do tempo</a>
+<a class="target" data-i18n="th.nav.agentic" href="entre-sessoes.html"><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="xs"></span>Entre sessões</a>
 </nav>
 </div>
 </header>
@@ -34,10 +37,11 @@
 <h1 data-i18n="th.main.h1">Jornada clínica do terapeuta</h1>
 <section aria-label="Estado da sessão do terapeuta" class="session-bar" data-i18n-attr="aria-label:th.main.section.aria">
 <div>
+<p class="ds-session-short" id="session-short" hidden=""></p>
 <p data-i18n="th.session-summary" id="session-summary">Sessão não autenticada. Entre como terapeuta na etapa 1 para continuar.</p>
 <p data-i18n="th.active-participant-summary" id="active-participant-summary">Nenhum participante selecionado.</p>
 </div>
-<button class="btn btn-secondary target" data-i18n="th.btn-signout" hidden="" id="btn-signout" type="button">Sair da sessão</button>
+<button class="btn btn-secondary target" data-i18n="th.btn-signout" hidden="" id="btn-signout" type="button"><span class="elo-icon" aria-hidden="true" data-icon="action.logout" data-icon-size="sm"></span>Sair da sessão</button>
 </section>
 <section class="banner banner-error" data-error-code="" hidden="" id="error-banner" tabindex="-1">
 <p id="error-banner-text"></p>
@@ -47,7 +51,7 @@
 </section>
 <!-- Etapa 1: Login do terapeuta -->
 <section aria-labelledby="heading-signin" class="step-card" id="sec-signin">
-<h2 data-i18n="th.heading-signin" id="heading-signin">1. Entrar como terapeuta</h2>
+<h2 data-i18n="th.heading-signin" id="heading-signin"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>1. Entrar como terapeuta</h2>
 <p class="step-lead" data-i18n="th.sec-signin.p">Entre com as credenciais sintéticas de demonstração.</p>
 <form id="form-signin" novalidate="">
 <div class="field-grid field-grid-two">
@@ -61,14 +65,14 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-signin" id="btn-signin" type="submit">Entrar</button>
+<button class="btn btn-primary target" data-i18n="th.btn-signin" id="btn-signin" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="sm"></span>Entrar</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="signin-result"></div>
 </section>
 <!-- Etapa 2: Cadastrar e vincular participante -->
 <section aria-labelledby="heading-participant" class="step-card" id="sec-participant">
-<h2 data-i18n="th.heading-participant" id="heading-participant">2. Participante</h2>
+<h2 data-i18n="th.heading-participant" id="heading-participant"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span>2. Participante</h2>
 <p class="step-lead" data-i18n="th.sec-participant.p">Cadastre um participante sintético novo ou escolha um da sua lista.</p>
 <form id="form-participant" novalidate="">
 <div class="field-grid field-grid-two">
@@ -85,11 +89,11 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-create-participant" id="btn-create-participant" type="submit">Cadastrar e vincular participante</button>
+<button class="btn btn-primary target" data-i18n="th.btn-create-participant" id="btn-create-participant" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.add" data-icon-size="sm"></span>Cadastrar e vincular participante</button>
 </div>
 </form>
 <div class="sub-panel">
-<h3 data-i18n="th.sec-participant.h3">Meus participantes</h3>
+<h3 data-i18n="th.sec-participant.h3"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span>Meus participantes</h3>
 <form id="form-participant-search" novalidate="" role="search">
 <div class="field-grid">
 <div class="field">
@@ -98,7 +102,7 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-secondary target" data-i18n="th.btn-search-participants" id="btn-search-participants" type="submit">Pesquisar</button>
+<button class="btn btn-secondary target" data-i18n="th.btn-search-participants" id="btn-search-participants" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.search" data-icon-size="sm"></span>Pesquisar</button>
 </div>
 </form>
 <p class="step-lead" data-i18n="th.participant-list-status" id="participant-list-status">Entre como terapeuta para ver seus participantes.</p>
@@ -120,7 +124,7 @@
 </details>
 </div>
 <div class="sub-panel" id="invite-panel">
-<h3 data-i18n="th.sec-participant.h3.2">Convite para o participante</h3>
+<h3 data-i18n="th.sec-participant.h3.2"><span class="elo-icon" aria-hidden="true" data-icon="action.invite" data-icon-size="sm"></span>Convite para o participante</h3>
 <p class="step-lead" data-i18n="th.sec-participant.p.2">Gera um código de uso único. Envie o link ao participante: ele abre a tela de prática já com o código preenchido.</p>
 <div class="field-grid field-grid-two">
 <div class="field">
@@ -133,7 +137,7 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-create-invite" disabled="" id="btn-create-invite" type="button">Gerar convite</button>
+<button class="btn btn-primary target" data-i18n="th.btn-create-invite" disabled="" id="btn-create-invite" type="button"><span class="elo-icon" aria-hidden="true" data-icon="action.invite" data-icon-size="sm"></span>Gerar convite</button>
 </div>
 <div aria-live="off" class="result-box" hidden="" id="invite-result"></div>
 </div>
@@ -141,7 +145,7 @@
 </section>
 <!-- Etapa 3: Avaliação funcional -->
 <section aria-labelledby="heading-assessment" class="step-card" id="sec-assessment">
-<h2 data-i18n="th.heading-assessment" id="heading-assessment">3. Registrar avaliação funcional</h2>
+<h2 data-i18n="th.heading-assessment" id="heading-assessment"><span class="elo-icon" aria-hidden="true" data-icon="to.clinical" data-icon-size="sm"></span>3. Registrar avaliação funcional</h2>
 <p class="step-lead" data-i18n="th.sec-assessment.p">Registra avaliação funcional versionada para o participante ativo.</p>
 <form id="form-assessment" novalidate="">
 <div class="field-grid field-grid-two">
@@ -222,7 +226,7 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-create-assessment" id="btn-create-assessment" type="submit">Registrar avaliação funcional</button>
+<button class="btn btn-primary target" data-i18n="th.btn-create-assessment" id="btn-create-assessment" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="to.record" data-icon-size="sm"></span>Registrar avaliação funcional</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="assessment-result"></div>
@@ -239,7 +243,7 @@
 </div>
 </section>
 <section class="ds-subsection" aria-labelledby="heading-encounter">
-<h3 data-i18n="th.encounter.heading" id="heading-encounter">Atendimento remoto externo</h3>
+<h3 data-i18n="th.encounter.heading" id="heading-encounter"><span class="elo-icon" aria-hidden="true" data-icon="device.video" data-icon-size="sm"></span>Atendimento remoto externo</h3>
 <form id="form-encounter" novalidate="">
 <div class="field-grid field-grid-two">
 <div class="field">
@@ -252,7 +256,7 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.encounter.save" type="submit">Registrar atendimento remoto</button>
+<button class="btn btn-primary target" data-i18n="th.encounter.save" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="to.record" data-icon-size="sm"></span>Registrar atendimento remoto</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="encounter-result"></div>
@@ -260,7 +264,7 @@
 </section>
 <!-- Etapa 4: Meta funcional -->
 <section aria-labelledby="heading-goal" class="step-card" id="sec-goal">
-<h2 data-i18n="th.heading-goal" id="heading-goal">4. Definir meta funcional</h2>
+<h2 data-i18n="th.heading-goal" id="heading-goal"><span class="elo-icon" aria-hidden="true" data-icon="to.goal" data-icon-size="sm"></span>4. Definir meta funcional</h2>
 <p class="step-lead" data-i18n="th.sec-goal.p">Cria uma meta versionada vinculada ao participante ativo.</p>
 <form id="form-goal" novalidate="">
 <div class="field-grid field-grid-two">
@@ -305,14 +309,14 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-create-goal" id="btn-create-goal" type="submit">Salvar meta funcional</button>
+<button class="btn btn-primary target" data-i18n="th.btn-create-goal" id="btn-create-goal" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.save" data-icon-size="sm"></span>Salvar meta funcional</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="goal-result"></div>
 </section>
 <!-- Etapa 5: Prescrição (Organizar a mesa, modo de relato apenas) -->
 <section aria-labelledby="heading-prescription" class="step-card" id="sec-prescription">
-<h2 data-i18n="th.heading-prescription" id="heading-prescription">5. Publicar prescrição — Organizar a mesa</h2>
+<h2 data-i18n="th.heading-prescription" id="heading-prescription"><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span>5. Publicar prescrição — Organizar a mesa</h2>
 <p class="step-lead" data-i18n="th.sec-prescription.p">Prática por autorrelato: este fluxo não usa câmera.</p>
 <form id="form-prescription" novalidate="">
 <div class="field-grid field-grid-two">
@@ -370,26 +374,26 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-publish-prescription" id="btn-publish-prescription" type="submit">Publicar prescrição</button>
+<button class="btn btn-primary target" data-i18n="th.btn-publish-prescription" id="btn-publish-prescription" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.publish" data-icon-size="sm"></span>Publicar prescrição</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="prescription-result"></div>
 </section>
 <!-- Etapa 6: Revisar fatos verificados -->
 <section aria-labelledby="heading-facts" class="step-card" id="sec-facts">
-<h2 data-i18n="th.heading-facts" id="heading-facts">6. Revisar evidências</h2>
+<h2 data-i18n="th.heading-facts" id="heading-facts"><span class="elo-icon" aria-hidden="true" data-icon="evidence.lookup" data-icon-size="sm"></span>6. Revisar evidências</h2>
 <p class="step-lead" data-i18n="th.sec-facts.p">Cada evidência mostra a origem dos dados e como a prática foi feita. Só o que o terapeuta aprova pode ser publicado.</p>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-load-facts" id="btn-load-facts" type="button">Consultar evidências</button>
+<button class="btn btn-primary target" data-i18n="th.btn-load-facts" id="btn-load-facts" type="button"><span class="elo-icon" aria-hidden="true" data-icon="evidence.lookup" data-icon-size="sm"></span>Consultar evidências</button>
 </div>
 <div class="result-box" hidden="" id="facts-summary"></div>
 <ul aria-label="Lista de evidências" class="card-list" data-i18n-attr="aria-label:th.facts-list.aria" id="facts-list"></ul>
 </section>
 <!-- Etapa 7: Publicar resumo e evolução descritiva -->
 <section aria-labelledby="heading-publications" class="step-card" id="sec-publications">
-<h2 data-i18n="th.heading-publications" id="heading-publications">7. Publicar resumo e evolução funcional</h2>
+<h2 data-i18n="th.heading-publications" id="heading-publications"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span>7. Publicar resumo e evolução funcional</h2>
 <div class="sub-panel">
-<h3 data-i18n="th.sec-publications.h3">Publicar resumo</h3>
+<h3 data-i18n="th.sec-publications.h3"><span class="elo-icon" aria-hidden="true" data-icon="evidence.document" data-icon-size="sm"></span>Publicar resumo</h3>
 <p class="step-lead" data-i18n="th.summary-gate-status" id="summary-gate-status">Publicação bloqueada: nenhuma evidência elegível foi aprovada ainda.</p>
 <form id="form-summary" novalidate="">
 <div class="field-grid field-grid-two">
@@ -403,16 +407,16 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-publish-summary" disabled="" id="btn-publish-summary" type="submit">Publicar resumo</button>
+<button class="btn btn-primary target" data-i18n="th.btn-publish-summary" disabled="" id="btn-publish-summary" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.publish" data-icon-size="sm"></span>Publicar resumo</button>
 </div>
 </form>
 <div class="result-box" hidden="" id="summary-result"></div>
 </div>
 <div class="sub-panel">
-<h3 data-i18n="th.sec-publications.h3.2">Publicar evolução funcional</h3>
+<h3 data-i18n="th.sec-publications.h3.2"><span class="elo-icon" aria-hidden="true" data-icon="evolution.line" data-icon-size="sm"></span>Publicar evolução funcional</h3>
 <p class="step-lead" data-i18n="th.evolution-gate-status" id="evolution-gate-status">Publicação bloqueada: aprove as evidências e consulte as séries comparáveis.</p>
 <div class="actions-row">
-<button class="btn btn-secondary target" data-i18n="th.btn-load-evolution-series" id="btn-load-evolution-series" type="button">Consultar séries comparáveis</button>
+<button class="btn btn-secondary target" data-i18n="th.btn-load-evolution-series" id="btn-load-evolution-series" type="button"><span class="elo-icon" aria-hidden="true" data-icon="evolution.line" data-icon-size="sm"></span>Consultar séries comparáveis</button>
 </div>
 <div class="card-list" id="evolution-series-container"></div>
 <form id="form-evolution" novalidate="">
@@ -427,7 +431,7 @@
 </div>
 </div>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-publish-evolution" disabled="" id="btn-publish-evolution" type="submit">Publicar evolução</button>
+<button class="btn btn-primary target" data-i18n="th.btn-publish-evolution" disabled="" id="btn-publish-evolution" type="submit"><span class="elo-icon" aria-hidden="true" data-icon="action.publish" data-icon-size="sm"></span>Publicar evolução</button>
 </div>
 </form>
 <form id="form-read-evolution">
@@ -444,10 +448,10 @@
 </section>
 <!-- Etapa 8: Linha do tempo -->
 <section aria-labelledby="heading-timeline" class="step-card" id="sec-timeline">
-<h2 data-i18n="th.heading-timeline" id="heading-timeline">8. Linha do tempo do participante</h2>
+<h2 data-i18n="th.heading-timeline" id="heading-timeline"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="sm"></span>8. Linha do tempo do participante</h2>
 <p class="step-lead" data-i18n="th.sec-timeline.p">Histórico unificado de entidades clínicas versionadas e eventos publicados.</p>
 <div class="actions-row">
-<button class="btn btn-primary target" data-i18n="th.btn-load-timeline" id="btn-load-timeline" type="button">Carregar linha do tempo</button>
+<button class="btn btn-primary target" data-i18n="th.btn-load-timeline" id="btn-load-timeline" type="button"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="sm"></span>Carregar linha do tempo</button>
 </div>
 <div class="result-box" hidden="" id="timeline-summary"></div>
 <ol aria-label="Itens da linha do tempo" class="card-list" data-i18n-attr="aria-label:th.timeline-list.aria" id="timeline-list"></ol>
@@ -455,5 +459,8 @@
 </main>
 <div aria-atomic="true" aria-live="polite" class="sr-only" id="elo-live-region" role="status"></div>
 <script src="./therapist_app.mjs" type="module"></script>
+<script src="./demo_prefill.mjs" type="module"></script>
+<script src="./ds/icons.mjs" type="module"></script>
+<script src="./ds/ds-mobile.mjs" type="module"></script>
 </body>
 </html>

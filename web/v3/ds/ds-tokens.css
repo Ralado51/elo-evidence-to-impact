@@ -1,32 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 /* Elo Design System — tokens.
- * Source of truth: the existing Elo home (landing/index.html): graphite #262626, yellow #fff56b, white, pill buttons,
- * 12–22px radii, dot-grid hero. Nothing here is a new identity: the landing values are kept and the missing steps
- * (contrast-safe text/border/status shades, spacing, type scale, target sizes) are added.
+ * Identidade visual "Soft-Tech" (2026.12.08_ELLO-IDENTIDADE-VISUAL): verde-sálvia #3F7A63 (primária, CTAs),
+ * areia #EFECE6 (faixas ocasionais), grafite #1C242B (texto; nunca barras, banners ou menus), coral #E27D60 (atenção), off-white #F8F9FA (fundo),
+ * tint sálvia #E3EFE9 (selecionado, ativo, avisos, chips), cards brancos com borda #E3E1DB e raio de 8 px.
+ * Inter no texto, Plus Jakarta Sans nos títulos, cantos de 6 px (4 px em campos pequenos, 8 px em painéis grandes). Os nomes antigos de primitivos (--ds-yellow etc.)
+ * foram mantidos para não reescrever as regras: --ds-yellow agora é o sálvia claro de destaque, sempre com texto grafite.
  * The semantic block at the end REMAPS the legacy --elo-* tokens so base.css and the page CSS adopt the system unchanged.
  * Every foreground/background pair is verified by scripts/ds_contrast.mjs (WCAG 2.2 AA). */
 :root {
   /* — primitives: brand (from the home) — */
-  --ds-ink: #1c1c1c;
-  --ds-graphite: #262626;
-  --ds-graphite-2: #323232;
-  --ds-graphite-line: #484848;
-  --ds-yellow: #fff56b;
-  --ds-yellow-soft: #fffbc7;
+  --ds-ink: #1c242b;
+  --ds-graphite: #1c242b;
+  --ds-graphite-2: #26313a;
+  --ds-graphite-line: #3a4752;
+  --ds-yellow: #9fd3bc;       /* destaque: sálvia claro (9,4:1 com grafite) */
+  --ds-yellow-soft: #e3efe9;  /* sálvia muito claro: hover e realces */
   --ds-white: #ffffff;
-  --ds-paper: #f6f5f1;        /* the home's --soft: page background of working screens */
-  --ds-line: #e6e4de;         /* decorative dividers and card borders (not interactive) */
-  --ds-line-strong: #6b6760;  /* interactive borders: >= 3:1 on white and on paper */
-  --ds-muted: #4a4a46;
-  --ds-muted-on-dark: #d4d4d0;
+  --ds-paper: #f8f9fa;        /* off-white: fundo das telas */
+  --ds-line: #e3e1db;         /* decorative dividers and card borders (not interactive) */
+  --ds-line-strong: #7c8893;  /* interactive borders: 3,62:1 on white, 3,43:1 on paper (WCAG 1.4.11) */
+  --ds-muted: #4b5661;
+  --ds-muted-on-dark: #c9d1d8;  /* só para a área de vídeo (câmera) */
+  --ds-tint: #e3efe9;          /* selecionado, ativo, hover, avisos informativos */
+  --ds-tint-line: #c9dfd4;     /* borda decorativa de faixas tint */
+  --ds-sage-ink: #2c5c4a;      /* texto sálvia escuro sobre tint */
+  --ds-control-line: #7c8893;  /* borda do seletor de idioma (a home usa #c9d3d9, 1,5:1; aqui 3,6:1) */
+
+  /* — identidade Soft-Tech — */
+  --ds-sage: #3f7a63;          /* primária: botões, abas ativas (5,0:1 com branco) */
+  --ds-sage-hover: #326351;
+  --ds-sand: #efece6;          /* cards e áreas secundárias */
+  --ds-coral: #e27d60;         /* fundo de etiqueta de atenção, sempre com texto grafite (5,5:1) */
 
   /* — primitives: status (home hues, text shades darkened to AA) — */
-  --ds-ok: #17766b;        --ds-ok-text: #0f5e55;   --ds-ok-bg: #d9eeea;
-  --ds-bad: #b4372c;       --ds-bad-text: #8f2a20;  --ds-bad-bg: #f6dedb;
-  --ds-wait: #9a6208;      --ds-wait-text: #6f4504; --ds-wait-bg: #f5e8cc;
-  --ds-info: #3a6ea5;      --ds-info-text: #1f3f66; --ds-info-bg: #e3ecf7;
+  --ds-ok: #3f7a63;        --ds-ok-text: #2c5c4a;   --ds-ok-bg: #e3efe9;
+  --ds-bad: #c4583a;       --ds-bad-text: #9a3b22;  --ds-bad-bg: #fbede8;
+  --ds-wait: #c4583a;      --ds-wait-text: #9a3b22; --ds-wait-bg: #efece6;  /* atenção: família coral */
+  --ds-info: #3f7a63;      --ds-info-text: #1c242b; --ds-info-bg: #e3efe9;
 
   /* — type — */
-  --ds-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ds-text-xs: 0.8125rem;
   --ds-text-sm: 0.9375rem;
@@ -37,14 +51,30 @@
   --ds-text-2xl: clamp(1.75rem, 4vw, 2.5rem);
 
   /* — shape & depth — */
-  --ds-radius-sm: 0.5rem;
-  --ds-radius-md: 0.75rem;
-  --ds-radius-lg: 1rem;
-  --ds-radius-xl: 1.375rem;
-  --ds-radius-pill: 999px;
-  --ds-shadow-1: 0 1px 2px rgba(28, 28, 28, 0.06), 0 1px 3px rgba(28, 28, 28, 0.08);
-  --ds-shadow-glow: 0 0 18px rgba(255, 245, 107, 0.35); /* the home's "hot node" glow */
-  --ds-dots: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px); /* the home's hero grid */
+  --ds-radius-sm: 4px;
+  --ds-radius-md: 6px;
+  --ds-radius-lg: 8px;
+  --ds-radius-xl: 8px;
+  --ds-radius-pill: 6px;
+
+  /* Iconografia (Lucide, ver ds-icons.css e icon-catalog.mjs): tamanhos, traço e cores semânticas existentes */
+  --ds-icon-size-xs: 16px;
+  --ds-icon-size-sm: 20px;
+  --ds-icon-size-md: 24px;
+  --ds-icon-size-lg: 32px;
+  --ds-icon-size-xl: 48px;
+  --ds-icon-stroke: 2;
+  --ds-icon-stroke-strong: 2.5;
+  --ds-icon-stroke-thin: 1.75;
+  --ds-icon-gap: .5em;
+  --ds-icon-color-muted: var(--ds-muted);
+  --ds-icon-color-success: var(--ds-ok-text);
+  --ds-icon-color-warning: var(--ds-wait-text);
+  --ds-icon-color-error: var(--ds-bad-text);
+  --ds-icon-color-info: var(--ds-info-text);
+  --ds-shadow-1: 0 1px 2px rgba(28, 36, 43, 0.05), 0 2px 8px rgba(28, 36, 43, 0.06);
+  --ds-shadow-glow: 0 4px 14px rgba(63, 122, 99, 0.22);
+  --ds-dots: none; /* a grade de pontos escura foi retirada (só a área de câmera é escura) */
 
   /* — spacing (4px grid) and targets — */
   --ds-space-1: 0.25rem; --ds-space-2: 0.5rem; --ds-space-3: 0.75rem; --ds-space-4: 1rem;
@@ -56,9 +86,9 @@
   /* — semantic remap of the legacy tokens (tokens.css stays untouched; this file loads after it) — */
   --elo-bg-page: var(--ds-paper);
   --elo-bg-surface: var(--ds-white);
-  --elo-bg-subtle: #efede7;
-  --elo-bg-primary: var(--ds-graphite);
-  --elo-bg-primary-hover: var(--ds-ink);
+  --elo-bg-subtle: var(--ds-yellow-soft);
+  --elo-bg-primary: var(--ds-sage);
+  --elo-bg-primary-hover: var(--ds-sage-hover);
   --elo-bg-info: var(--ds-info-bg);
   --elo-bg-success: var(--ds-ok-bg);
   --elo-bg-warning: var(--ds-wait-bg);
@@ -69,7 +99,7 @@
   --elo-color-on-primary: #ffffff;
   --elo-color-link: var(--ds-ink);
   --elo-color-border: var(--ds-line-strong);
-  --elo-color-focus: var(--ds-ink);
+  --elo-color-focus: var(--ds-sage);
   --elo-color-info: var(--ds-info-text);       --elo-color-info-border: var(--ds-info);
   --elo-color-success: var(--ds-ok-text);      --elo-color-success-border: var(--ds-ok);
   --elo-color-warning: var(--ds-wait-text);    --elo-color-warning-border: var(--ds-wait);

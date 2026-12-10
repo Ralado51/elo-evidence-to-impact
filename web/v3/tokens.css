@@ -40,8 +40,8 @@
   --elo-line-height-heading: 1.25;
   --elo-measure-max: 45rem;
   --elo-target-min: 3rem;
-  --elo-radius-sm: 0.375rem;
-  --elo-radius-md: 0.5rem;
+  --elo-radius-sm: 4px;
+  --elo-radius-md: 6px;
   --elo-border-width: 0.125rem;
   --elo-focus-width: 3px;
   --elo-focus-offset: 2px;

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elo · Acompanhamento</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="agentic.css">
+</head>
+<body class="ag">
+<p><a class="back" href="participant.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Voltar ao meu plano</a></p>
+<h1>Acompanhamento</h1>
+<p class="muted">Dados sintéticos de demonstração. Isto não substitui sua terapeuta nem atendimento de urgência.</p>
+
+<div id="nologin" class="card warn" hidden>
+  <p id="nologin-purpose">Aqui a paciente conta como está — dor, cansaço, se praticou — e recebe orientação simples.</p>
+  <p>Para usar esta tela, entre primeiro pelo <a href="participant.html">portal da paciente</a> com o seu convite.</p>
+  <p><a class="btn" href="rotina.html?demo=1" id="link-demo">Ver a demonstração</a></p>
+</div>
+
+<section id="app" hidden>
+  <div class="card" id="consentCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="safety.consent" data-icon-size="sm"></span> Autorização</h2>
+    <p class="muted desc">Receber lembretes e check-ins entre as sessões. Você pode revogar quando quiser.</p>
+    <p>Situação: <strong id="consentState">…</strong></p>
+    <button id="grant">Autorizar acompanhamento</button>
+    <button id="revoke" class="secondary" hidden>Revogar</button>
+  </div>
+
+  <div class="card" id="replyCard" hidden aria-live="polite">
+    <h2 id="replyTitle">Resposta</h2>
+    <p id="reply"></p>
+    <p class="muted" id="replyMeta"></p>
+  </div>
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span> Seu plano</h2>
+    <p id="reminder" class="muted">…</p>
+  </div>
+
+  <form class="card" id="form" hidden>
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.companion" data-icon-size="sm"></span> Como foi hoje?</h2>
+    <fieldset>
+      <legend>Você fez a atividade?</legend>
+      <div class="chips seg">
+        <label class="chip"><input type="radio" name="did" value="sim" required><span>Sim</span></label>
+        <label class="chip"><input type="radio" name="did" value="parcial"><span>Em parte</span></label>
+        <label class="chip"><input type="radio" name="did" value="nao"><span>Não</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Dor agora <span class="muted">(0 nenhuma · 10 a pior)</span></legend>
+      <div class="chips pain"><label class="chip"><input type="radio" name="pain" value="0"><span>0</span></label><label class="chip"><input type="radio" name="pain" value="1"><span>1</span></label><label class="chip"><input type="radio" name="pain" value="2"><span>2</span></label><label class="chip"><input type="radio" name="pain" value="3"><span>3</span></label><label class="chip"><input type="radio" name="pain" value="4"><span>4</span></label><label class="chip"><input type="radio" name="pain" value="5"><span>5</span></label><label class="chip"><input type="radio" name="pain" value="6"><span>6</span></label><label class="chip"><input type="radio" name="pain" value="7"><span>7</span></label><label class="chip"><input type="radio" name="pain" value="8"><span>8</span></label><label class="chip"><input type="radio" name="pain" value="9"><span>9</span></label><label class="chip"><input type="radio" name="pain" value="10"><span>10</span></label></div>
+      <label class="chip wide"><input type="radio" name="pain" value="" checked><span>Prefiro não informar</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Cansaço</legend>
+      <div class="chips seg four">
+        <label class="chip"><input type="radio" name="fatigue" value="nenhum"><span>Nenhum</span></label>
+        <label class="chip"><input type="radio" name="fatigue" value="leve"><span>Leve</span></label>
+        <label class="chip"><input type="radio" name="fatigue" value="moderado"><span>Moderado</span></label>
+        <label class="chip"><input type="radio" name="fatigue" value="intenso"><span>Intenso</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <label class="chip wide toggle"><input type="checkbox" id="help"><span>Precisei de ajuda de outra pessoa</span></label>
+    </fieldset>
+    <details class="note">
+      <summary>Quer contar algo? <span class="muted">(opcional)</span></summary>
+      <textarea id="note" rows="2" maxlength="280" aria-label="Nota opcional"></textarea>
+    </details>
+    <div class="actionbar"><button type="submit" id="send">Enviar check-in</button></div>
+  </form>
+
+
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="sm"></span> Seus últimos registros</h2>
+    <table><tbody id="history"><tr><td class="muted">Nenhum ainda.</td></tr></tbody></table>
+  </div>
+</section>
+<script type="module" src="ds/icons.mjs"></script>
+<script type="module" src="acompanhamento.mjs"></script>
+</body>
+</html>

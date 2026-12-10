@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elo · Entre sessões</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ds/ds-tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="agentic.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="ds/ds-tabbar.css">
+<style> body.ag { max-width: 60rem; } </style>
+</head>
+<body class="ag">
+<p><a class="back" href="therapist.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Portal da terapeuta</a></p>
+<h1>Entre sessões</h1>
+<p class="muted">O que aconteceu desde a última sessão: relatos, relógio, encaminhamentos e o que cada agente fez. Dados sintéticos. Decisão clínica é sempre da terapeuta.</p>
+
+<div id="nologin" class="card warn" hidden>
+  <p>Entre primeiro pelo <a href="therapist.html">portal da terapeuta</a>. Depois volte para esta página.</p>
+</div>
+
+<section id="app" hidden>
+  <div class="card" id="clinicCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span> Seus pacientes</h2>
+    <p class="muted">Últimos 14 dias de cada paciente, em ordem de atenção: alerta aberto, depois mais dias sem registro. Clique para abrir o painel.</p>
+    <div id="clinic"><p class="muted">Carregando…</p></div>
+  </div>
+
+  <div class="card row">
+    <label for="who"><strong>Participante</strong></label>
+    <select id="who" style="max-width:24rem"></select>
+    <span class="muted" id="updated"></span>
+  </div>
+
+  <div class="card" id="dashCard">
+    <h2 id="dashTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span> Painel da paciente</h2>
+    <p class="muted">Origem dos números: registros do dia a dia (Minha rotina e check-ins), câmera e relógio. O gráfico mostra o que aconteceu; quem interpreta é você. Horários em horário de Brasília.</p>
+    <div id="dash"><p class="muted">Carregando…</p></div>
+  </div>
+
+  <div class="card" id="briefCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span> Preparo para a sessão <span class="tag">enxame · N1</span></h2>
+    <p class="muted">Resumo de um minuto montado pelo agente de preparo a partir do quadro do enxame. Só para você; não vai para a paciente.</p>
+    <div id="brief"><p class="muted">Ainda sem resumo.</p></div>
+  </div>
+
+  <div class="card" id="insightCard">
+    <div class="row" style="justify-content:space-between">
+      <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.insight" data-icon-size="sm"></span> Síntese entre sessões <span class="tag">rascunho N1</span></h2>
+      <button id="draft">Preparar rascunho</button>
+    </div>
+    <p class="muted">O agente junta câmera, relógio e relato, cita a evidência de cada frase e não publica nada: a decisão é sua.</p>
+    <div id="insight"><p class="muted">Nenhum rascunho ainda.</p></div>
+  </div>
+
+  <div class="card" id="progressCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.progress" data-icon-size="sm"></span> Semana a semana <span class="tag">Progress · N1</span></h2>
+    <p class="muted">Compara a semana atual com a anterior (as datas exatas aparecem abaixo): só contagens e relato, com a evidência das duas semanas. Mais ou menos não quer dizer melhor ou pior; quem interpreta é você.</p>
+    <div id="progress"><p class="muted">Carregando…</p></div>
+  </div>
+
+  <div class="card" id="swarmCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Enxame de agentes</h2>
+    <p class="muted">Cada agente acorda com um evento, publica achados com evidência no quadro e pode acordar outros. Muitos agentes, um só portão: tudo passa pelo Safety Engine e a decisão é sua.</p>
+    <h3 class="sw-h">Agentes</h3>
+    <div id="swAgents" class="sw-agents"></div>
+    <h3 class="sw-h">Cadeias recentes</h3>
+    <div id="swChains"><p class="muted">Nenhum evento ainda.</p></div>
+    <h3 class="sw-h">Quadro</h3>
+    <div id="swBoard"><p class="muted">Quadro vazio.</p></div>
+  </div>
+
+  <div class="card" id="escCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Encaminhamentos do acompanhamento</h2>
+    <div id="esc"><p class="muted">Nenhum.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.camera" data-icon-size="sm"></span> Câmera</h2>
+    <div id="camera"><p class="muted">Sem sessões de câmera no período.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="device.watch" data-icon-size="sm"></span> Relógio</h2>
+    <div id="watch"><p class="muted">Sem dados do relógio.</p></div>
+    <p class="muted" id="watchLimits"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.companion" data-icon-size="sm"></span> Check-ins do paciente</h2>
+    <p class="muted">Relato do paciente: é o que ele disse, não uma medição.</p>
+    <table class="stack"><thead><tr><th>Quando</th><th>Atividade</th><th>Dor</th><th>Cansaço</th><th>Nota</th></tr></thead>
+    <tbody id="checkins"><tr><td colspan="5" class="muted">Nenhum.</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Trilha dos agentes</h2>
+    <p class="muted">Toda execução fica registrada: agente, versão, ação, nível de autonomia e decisão do Safety Engine.</p>
+    <table class="stack"><thead><tr><th>Quando</th><th>Agente</th><th>Ação</th><th>Nível</th><th>Resultado</th></tr></thead>
+    <tbody id="runs"><tr><td colspan="5" class="muted">Nenhuma.</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.safety" data-icon-size="sm"></span> Testar o Safety Engine</h2>
+    <p class="muted">Escreva uma frase como se fosse de um agente. Ela é avaliada pelas mesmas regras que bloqueiam rascunhos.</p>
+    <div class="row"><input id="probe" style="flex:1;padding:.5rem;border-radius:4px;border:1px solid #c5ccd5" value="O paciente apresentou melhora funcional importante.">
+    <button id="probeBtn" class="secondary">Avaliar</button></div>
+    <p id="probeOut" aria-live="polite"></p>
+  </div>
+
+  <details class="card">
+    <summary><strong>Política de autonomia (N0–N3)</strong></summary>
+    <table><thead><tr><th>Ação</th><th>Nível</th><th>Consentimento</th></tr></thead><tbody id="policy"></tbody></table>
+    <p class="muted">N0 observar · N1 preparar rascunho · N2 ação operacional pré-autorizada · N3 decisão clínica: sempre da terapeuta, nunca de agente.</p>
+  </details>
+</section>
+<script type="module" src="ds/icons.mjs"></script>
+<script type="module" src="entre-sessoes.mjs"></script>
+<script type="module">
+  // Barra de abas do celular (≤ 720 px): a mesma da terapeuta, com "Entre sessões" ativa. Só aparece com a terapeuta logada nesta aba.
+  import { mountStaticTabbar } from "./section_nav.mjs";
+  import { THERAPIST_GROUPS } from "./nav_groups.mjs";
+  let loggedIn = false;
+  try { loggedIn = !!JSON.parse(sessionStorage.getItem("elo_v3_therapist_session") || "null")?.token; } catch {}
+  mountStaticTabbar({
+    groups: THERAPIST_GROUPS, activeId: "between", loggedIn, ariaFallback: "Abas do terapeuta",
+    hrefOf: (g) => (g.href ? g.href : `therapist.html#${g.sections[0].id}`),
+  });
+</script>
+</body>
+</html>

@@ -337,3 +337,6 @@ legend {
 .field-error { margin: 0.25rem 0 0; padding: 0.25rem 0.5rem; color: var(--elo-color-error); background-color: var(--elo-bg-error); border-left: 0.25rem solid var(--elo-color-error-border); }
 .field-error[hidden] { display: none; }
 input[aria-invalid="true"] { background-color: var(--elo-bg-surface); border-color: var(--elo-color-error-border); }
+
+/* Assertive (error) announcements stay audible but are never drawn as a status box: the visible error is the red banner. */
+.elo-live-region[data-live="assertive"] { min-height: 0; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; background: transparent; }

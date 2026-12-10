@@ -1,0 +1,58 @@
+# Elo "next" (visão agentic) — stack SEPARADA da demo atual, apenas dados sintéticos.
+# Uso (na VPS, a partir desta pasta):
+#   export DEMO_PASSWORD='<senha nova, só para a banca>'
+#   docker compose -p elo-next -f compose.next.yml up -d --build
+# DNS: next.eloterapia.com.br -> IP da VPS. Roteadores e volumes com nomes próprios (elo-next-*),
+# para não colidir com a stack elo-functional-demo.
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/next/Dockerfile.api
+    restart: unless-stopped
+    command: ["python","-m","uvicorn","elo.api:app_factory","--factory","--host","0.0.0.0","--port","8000","--app-dir","src","--proxy-headers","--forwarded-allow-ips","*"]
+    environment:
+      ELO_DATA_DIR: /data
+      ELO_V3_DATA_ORIGIN: synthetic_fixture
+      ELO_V3_THERAPIST_SEEDS: '[{"therapist_id":"t_e100000000000001","username":"${DEMO_USER:-terapeuta_demo}","password":"${DEMO_PASSWORD:?set DEMO_PASSWORD}","org_id":"o_e100000000000001","display_label":"Terapeuta Sintético Demo"}]'
+      # Agentes com LLM: deixe vazio para usar o fallback determinístico.
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - elo_next_data:/data
+    networks:
+      next_internal:
+        aliases: [elo-next-api]   # nome exclusivo: nunca resolver o "api" de outra stack
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/demo/Dockerfile.gateway
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      ELO_API_HOST: elo-next-api
+      ELO_DEMO_PREFILL_USER: ${DEMO_USER:-terapeuta_demo}
+      ELO_DEMO_PREFILL_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
+    networks: [next_internal, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
+      - traefik.http.routers.elo-next.rule=Host(`${NEXT_DOMAIN:-next.eloterapia.com.br}`)
+      - traefik.http.routers.elo-next.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.elo-next.tls=true
+      - traefik.http.routers.elo-next.tls.certresolver=${CERT_RESOLVER:-leresolver}
+      - traefik.http.routers.elo-next.middlewares=elo-next-headers
+      - traefik.http.middlewares.elo-next-headers.headers.customresponseheaders.Permissions-Policy=camera=(self)
+      - traefik.http.middlewares.elo-next-headers.headers.customresponseheaders.X-Content-Type-Options=nosniff
+      - traefik.http.services.elo-next.loadbalancer.server.port=8080
+
+volumes:
+  elo_next_data:
+
+networks:
+  next_internal:
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}
