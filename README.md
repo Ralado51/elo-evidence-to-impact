@@ -90,7 +90,7 @@ Um teste de paridade com a fixture externa CL06.1 (`streams.json`) é ignorado q
 | `contracts/` | Contratos CL06.3 e manifestos de integridade. |
 | `landing/` | Página inicial (pt/en) e mídia ilustrativa. |
 | `deploy/next/`, `deploy/demo/` | Stacks Docker/Traefik: `next` (versão da final) e `demo` (versão submetida). |
-| `docs/` | Documentação. Comece por `docs/NEXT.md`. |
+| `docs/` | Documentação. Comece por `docs/NEXT.md`. Histórias, critérios de aceite e processo em `docs/processo/`. |
 
 ## Origem do código
 
