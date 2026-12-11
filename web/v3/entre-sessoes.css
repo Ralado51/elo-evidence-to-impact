@@ -1,0 +1,19 @@
+/* Entre sessões no molde do Painel e do Portal (menu lateral, uma seção por vez). Só layout: lógica e API intactas. */
+body[data-ds="workspace"] .painel-main.ag { color: #1c242b; }
+.painel-main.ag > h1 { margin: var(--ds-space-2, .5rem) 0 var(--ds-space-2, .5rem); font-size: var(--ds-text-2xl, 1.6rem); }
+.painel-main.ag > h1 + .muted { margin: 0 0 var(--ds-space-4, 1rem); }
+.painel-main.ag #app:not([hidden]) { display: block; }
+.painel-main.ag #app > * { margin-bottom: var(--ds-space-4, 1rem); }
+.painel-main.ag section[id^="sec-"] > .card:last-child { margin-bottom: 0; }
+.painel-main.ag .card { padding: var(--ds-space-4, 1rem) var(--ds-space-5, 1.25rem); }
+.painel-main.ag .card > h2:first-child { margin-top: 0; }
+.painel-main.ag #headCard { position: sticky; top: 0; z-index: 2; }
+.painel-links { margin: 0; font-size: var(--ds-text-sm, .9rem); }
+.painel-links a { color: inherit; }
+@media (max-width: 63.99rem) { .painel-main.ag #headCard { position: static; } }
+.painel-brand { white-space: nowrap; }
+.painel-brand-sub { white-space: nowrap; }
+@media (max-width: 63.99rem) {
+  .painel-links { flex-basis: 100%; order: 3; }
+  .painel-header-inner #btnSignout { margin-left: auto; }
+}

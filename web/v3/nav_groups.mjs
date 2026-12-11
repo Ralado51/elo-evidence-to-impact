@@ -26,3 +26,12 @@ export const PAINEL_GROUPS = [
   { id: "checker", icon: "safety.ok", labelKey: "tab.pn.checker", label: "Verificador", sections: [sec("sec-verificador", "tab.pn.checker", "Verificador")] },
   { id: "timeline", icon: "nav.history", labelKey: "tab.pn.timeline", label: "Cronologia", ariaKey: "tab.pn.timeline_full", ariaLabel: "Linha do tempo", sections: [sec("sec-linha-tempo", "tab.pn.timeline", "Cronologia")] },
 ];
+
+export const ENTRE_GROUPS = [
+  { id: "patients", icon: "nav.patients", labelKey: "tab.es.patients", label: "Pacientes", sections: [sec("sec-pacientes", "tab.es.patients", "Pacientes")] },
+  { id: "today", icon: "nav.progress", labelKey: "tab.es.today", label: "Painel", sections: [sec("sec-hoje", "tab.es.today", "Painel")] },
+  { id: "prep", icon: "agent.insight", labelKey: "tab.es.prep", label: "Preparo", ariaKey: "tab.es.prep_full", ariaLabel: "Preparo e síntese", sections: [sec("sec-sessao", "tab.es.prep", "Preparo")] },
+  { id: "week", icon: "nav.history", labelKey: "tab.es.week", label: "Semana", ariaKey: "tab.es.week_full", ariaLabel: "Semana e alertas", sections: [sec("sec-semana", "tab.es.week", "Semana")] },
+  { id: "agents", icon: "agent.orchestrator", labelKey: "tab.es.agents", label: "Agentes", sections: [sec("sec-agentes", "tab.es.agents", "Agentes")] },
+  { id: "check", icon: "safety.ok", labelKey: "tab.es.check", label: "Conferir", ariaKey: "tab.es.check_full", ariaLabel: "Conferência", sections: [sec("sec-conferencia", "tab.es.check", "Conferir")] },
+];

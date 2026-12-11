@@ -6,6 +6,8 @@ import { readSession, writeSession, resolveActivePid, writeActivePid, syncPidLin
 import { markClinicSelected, renderClinic, renderDashboard } from "./dashboard_view.mjs";
 import { participantLabels } from "./participant_label.mjs";
 import { windowText } from "./dashboard_model.mjs";
+import { initSectionNav, showSection, refreshSections } from "./section_nav.mjs";
+import { ENTRE_GROUPS } from "./nav_groups.mjs";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // A única sessão da terapeuta (a mesma do portal e do painel): therapist_session.mjs.
@@ -72,8 +74,11 @@ let dashKey = "";
 let dashAt = 0;
 let dashPid = "";
 const DASH_REFRESH_MS = 30000; // a página inteira atualiza a cada 10 s; o painel diário muda devagar e o servidor limita requisições
+// Cada cartão vive em uma seção do menu; antes de rolar, abre a seção dele.
+const SECTION_OF = { clinicCard: "sec-pacientes", dashCard: "sec-hoje", escCard: "sec-semana", swarmCard: "sec-agentes" };
 const scrollTo = (id) => {
   const el = $(id);
+  if (SECTION_OF[id]) showSection(SECTION_OF[id], { focus: false, scroll: false, hash: "replace" });
   el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 };
 
@@ -238,7 +243,9 @@ function showSignin(message = "") {
   $("app").hidden = true;
   $("signin").hidden = false;
   $("btnSignout").hidden = true;
+  document.querySelectorAll("#es-nav .nav-auth").forEach((a) => { a.hidden = true; });
   document.documentElement.dataset.tabbar = "off";
+  refreshSections();
   const err = $("signinError");
   err.textContent = message;
   err.hidden = !message;
@@ -248,7 +255,9 @@ async function startApp() {
   $("signin").hidden = true;
   $("app").hidden = false;
   $("btnSignout").hidden = false;
+  document.querySelectorAll("#es-nav .nav-auth").forEach((a) => { a.hidden = false; });
   document.documentElement.dataset.tabbar = "on";
+  refreshSections();
   syncPidLinks(document, resolveActivePid(location.search));
   loadPolicy().catch(() => {});
   try {
@@ -288,6 +297,7 @@ $("form-signin").addEventListener("submit", async (ev) => {
 $("btnSignout").addEventListener("click", () => { writeSession(null); session = null; showSignin(); });
 $("attnBtn").addEventListener("click", () => { scrollTo("escCard"); $("escTitle").focus({ preventScroll: true }); });
 
+initSectionNav({ nav: "#es-nav", isLoggedIn: () => !!session?.token, signinId: "sec-entrar", workId: "sec-pacientes", hideWhenLoggedIn: ["sec-entrar"], groups: ENTRE_GROUPS, ariaFallback: "Abas de Entre sessões" });
 if (!session?.token) showSignin();
 else startApp();
 

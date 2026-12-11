@@ -9,20 +9,38 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="agentic.css">
 <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="ds/ds-components.css">
+<link rel="stylesheet" href="ds/ds-shell.css">
+<link rel="stylesheet" href="ds/ds-mobile.css">
 <link rel="stylesheet" href="ds/ds-tabbar.css">
-<style> body.ag { max-width: 60rem; } </style>
+<link rel="stylesheet" href="entre-sessoes.css">
 </head>
-<body class="ag">
-<nav class="row" aria-label="Telas da terapeuta" id="pageLinks">
-  <a class="back" data-pid-link href="therapist.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Portal da terapeuta</a>
-  <a data-pid-link href="painel.html">Painel do caso</a>
-  <a href="#agentes">Agentes</a>
-  <button type="button" class="secondary" id="btnSignout" hidden>Sair</button>
+<body data-ds="workspace">
+<a class="skip-link target" href="#main">Pular para o conteúdo principal</a>
+<header class="painel-header">
+<div class="painel-header-inner">
+<p class="painel-brand">Elo <span class="painel-brand-sub">Entre sessões</span></p>
+<p class="painel-links" id="pageLinks"><a class="target" data-pid-link href="therapist.html">Portal da terapeuta</a> · <a class="target" data-pid-link href="painel.html">Painel do caso</a></p>
+<p class="painel-badge">[Dados sintéticos] Demonstração. Nenhum dado de pessoa real.</p>
+<nav aria-label="Seções de Entre sessões" class="painel-nav" id="es-nav">
+<a class="target" href="#sec-entrar" id="nav-entrar"><span class="elo-icon" aria-hidden="true" data-icon="action.login" data-icon-size="xs"></span>Entrar</a>
+<a class="target nav-auth" hidden href="#sec-pacientes"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="xs"></span>Pacientes</a>
+<a class="target nav-auth" hidden href="#sec-hoje"><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="xs"></span>Painel</a>
+<a class="target nav-auth" hidden href="#sec-sessao"><span class="elo-icon" aria-hidden="true" data-icon="agent.insight" data-icon-size="xs"></span>Preparo e síntese</a>
+<a class="target nav-auth" hidden href="#sec-semana"><span class="elo-icon" aria-hidden="true" data-icon="nav.history" data-icon-size="xs"></span>Semana e alertas</a>
+<a class="target nav-auth" hidden href="#sec-agentes"><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="xs"></span>Agentes</a>
+<a class="target nav-auth" hidden href="#sec-conferencia"><span class="elo-icon" aria-hidden="true" data-icon="safety.ok" data-icon-size="xs"></span>Conferência</a>
 </nav>
+<button type="button" class="btn btn-secondary target" id="btnSignout" hidden><span class="elo-icon" aria-hidden="true" data-icon="action.logout" data-icon-size="sm"></span>Sair</button>
+</div>
+</header>
+<main class="painel-main ag" id="main" tabindex="-1">
 <h1>Entre sessões</h1>
 <p class="muted">O que aconteceu desde a última sessão: relatos, relógio, encaminhamentos e o que cada agente fez. Dados sintéticos. Decisão clínica é sempre da terapeuta.</p>
 
-<section id="signin" class="card" hidden aria-labelledby="signinTitle">
+<section id="sec-entrar" aria-labelledby="signinTitle">
+<div id="signin" class="card" hidden aria-labelledby="signinTitle">
   <h2 id="signinTitle">Entrar como terapeuta</h2>
   <p class="muted">Use as credenciais sintéticas de demonstração. A mesma entrada vale no portal da terapeuta e no painel, nesta janela.</p>
   <form id="form-signin" novalidate>
@@ -33,15 +51,10 @@
     </div>
     <p id="signinError" class="muted" role="alert" hidden></p>
   </form>
+</div>
 </section>
 
-<section id="app" hidden>
-  <div class="card" id="clinicCard">
-    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span> Seus pacientes</h2>
-    <p class="muted">Últimos 14 dias de cada paciente, em ordem de atenção: alerta aberto, depois mais dias sem registro. Clique para abrir o painel.</p>
-    <div id="clinic"><p class="muted">Carregando…</p></div>
-  </div>
-
+<div id="app" hidden>
   <div class="card" id="headCard">
     <h2 id="dashTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span> <span id="patientName">Paciente</span> <span class="tag sel" id="selTag">Selecionado</span></h2>
     <div class="row">
@@ -51,24 +64,33 @@
     </div>
   </div>
 
+<section id="sec-pacientes" aria-label="Pacientes">
+  <div class="card" id="clinicCard">
+    <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.patients" data-icon-size="sm"></span> Seus pacientes</h2>
+    <p class="muted">Últimos 14 dias de cada paciente, em ordem de atenção: alerta aberto, depois mais dias sem registro. Clique para abrir o painel.</p>
+    <div id="clinic"><p class="muted">Carregando…</p></div>
+  </div>
+</section>
+
+<section id="sec-hoje" aria-label="Painel da paciente">
   <div class="card warn" id="attnCard" hidden aria-labelledby="attnTitle">
     <h2 id="attnTitle"><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Ponto de atenção</h2>
     <ul class="attn-list" id="attn"></ul>
     <button type="button" class="secondary" id="attnBtn">Ver evidências</button>
   </div>
-
   <div class="card" id="dashCard">
     <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.progress" data-icon-size="sm"></span> Painel da paciente</h2>
     <p class="muted">Origem dos números: registros do dia a dia (Minha rotina e check-ins), câmera e relógio. O gráfico mostra o que aconteceu; quem interpreta é você. Horários em horário de Brasília.</p>
     <div id="dash"><p class="muted">Carregando…</p></div>
   </div>
+</section>
 
+<section id="sec-sessao" aria-label="Preparo e síntese">
   <div class="card" id="briefCard">
     <h2><span class="elo-icon" aria-hidden="true" data-icon="nav.plan" data-icon-size="sm"></span> Preparo para a sessão <span class="tag">enxame · N1</span></h2>
     <p class="muted">Resumo de um minuto montado pelo agente de preparo a partir do quadro do enxame. Só para você; não vai para a paciente.</p>
     <div id="brief"><p class="muted">Ainda sem resumo.</p></div>
   </div>
-
   <div class="card" id="insightCard">
     <div class="row" style="justify-content:space-between">
       <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.insight" data-icon-size="sm"></span> Síntese entre sessões <span class="tag">rascunho N1</span></h2>
@@ -77,18 +99,21 @@
     <p class="muted">O agente junta câmera, relógio e relato, cita a evidência de cada frase e não publica nada: a decisão é sua.</p>
     <div id="insight"><p class="muted">Nenhum rascunho ainda.</p></div>
   </div>
+</section>
 
+<section id="sec-semana" aria-label="Semana e alertas">
   <div class="card" id="progressCard">
     <h2><span class="elo-icon" aria-hidden="true" data-icon="agent.progress" data-icon-size="sm"></span> Semana a semana <span class="tag">Progress · N1</span></h2>
     <p class="muted">Compara a semana atual com a anterior (as datas exatas aparecem abaixo): só contagens e relato, com a evidência das duas semanas. Mais ou menos não quer dizer melhor ou pior; quem interpreta é você.</p>
     <div id="progress"><p class="muted">Carregando…</p></div>
   </div>
-
   <div class="card" id="escCard">
     <h2 id="escTitle" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="safety.alert" data-icon-size="sm"></span> Encaminhamentos do acompanhamento</h2>
     <div id="esc"><p class="muted">Nenhum.</p></div>
   </div>
+</section>
 
+<section id="sec-agentes" aria-label="Agentes">
   <div class="card" id="swarmCard">
     <h2 id="agentes" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Agentes</h2>
     <p class="muted">Cada agente acorda com um evento, publica achados com evidência no quadro e pode acordar outros. Muitos agentes, um só portão: tudo passa pelo Safety Engine e a decisão é sua.</p>
@@ -99,9 +124,10 @@
     <h4 class="sw-h">Quadro</h4>
     <div id="swBoard"><p class="muted">Quadro vazio.</p></div>
   </div>
+</section>
 
-
-  <details class="card tech" id="techDetails">
+<section id="sec-conferencia" aria-label="Conferência">
+  <details class="card tech" id="techDetails" open>
     <summary><strong>Transparência técnica (agentes, eventos e trilha)</strong></summary>
     <p class="muted">Como o enxame chegou ao que está acima: câmera, relógio, check-ins brutos, trilha de execução e o Safety Engine. É material de conferência; a decisão clínica não depende de abrir isto.</p>
   <div class="tech-sec">
@@ -138,26 +164,16 @@
   </div>
 
   </details>
-
   <details class="card">
     <summary><strong>Política de autonomia (N0–N3)</strong></summary>
     <table><thead><tr><th>Ação</th><th>Nível</th><th>Consentimento</th></tr></thead><tbody id="policy"></tbody></table>
     <p class="muted">N0 observar · N1 preparar rascunho · N2 ação operacional pré-autorizada · N3 decisão clínica: sempre da terapeuta, nunca de agente.</p>
   </details>
 </section>
+</div>
+</main>
 <script type="module" src="ds/icons.mjs"></script>
 <script type="module" src="entre-sessoes.mjs"></script>
 <script type="module" src="demo_prefill.mjs"></script>
-<script type="module">
-  // Barra de abas do celular (≤ 720 px): a mesma da terapeuta, com "Entre sessões" ativa. Só aparece com a terapeuta logada nesta aba.
-  import { mountStaticTabbar } from "./section_nav.mjs";
-  import { THERAPIST_GROUPS } from "./nav_groups.mjs";
-  import { readSession } from "./therapist_session.mjs";
-  const loggedIn = !!readSession()?.token;
-  mountStaticTabbar({
-    groups: THERAPIST_GROUPS, activeId: "between", loggedIn, ariaFallback: "Abas do terapeuta",
-    hrefOf: (g) => (g.href ? g.href : `therapist.html#${g.sections[0].id}`),
-  });
-</script>
 </body>
 </html>
