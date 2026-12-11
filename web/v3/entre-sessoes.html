@@ -16,6 +16,7 @@
 <nav class="row" aria-label="Telas da terapeuta" id="pageLinks">
   <a class="back" data-pid-link href="therapist.html"><span class="elo-icon" aria-hidden="true" data-icon="action.back"></span>Portal da terapeuta</a>
   <a data-pid-link href="painel.html">Painel do caso</a>
+  <a href="#agentes">Agentes</a>
   <button type="button" class="secondary" id="btnSignout" hidden>Sair</button>
 </nav>
 <h1>Entre sessões</h1>
@@ -88,11 +89,8 @@
     <div id="esc"><p class="muted">Nenhum.</p></div>
   </div>
 
-  <details class="card tech" id="techDetails">
-    <summary><strong>Transparência técnica (agentes, eventos e trilha)</strong></summary>
-    <p class="muted">Como o enxame de agentes chegou ao que está acima: eventos, quadro, câmera, relógio, check-ins brutos, trilha de execução e o Safety Engine. É material de conferência; a decisão clínica não depende de abrir isto.</p>
-  <div class="tech-sec" id="swarmCard">
-    <h3><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Enxame de agentes</h3>
+  <div class="card" id="swarmCard">
+    <h2 id="agentes" tabindex="-1"><span class="elo-icon" aria-hidden="true" data-icon="agent.orchestrator" data-icon-size="sm"></span> Agentes</h2>
     <p class="muted">Cada agente acorda com um evento, publica achados com evidência no quadro e pode acordar outros. Muitos agentes, um só portão: tudo passa pelo Safety Engine e a decisão é sua.</p>
     <h4 class="sw-h">Agentes</h4>
     <div id="swAgents" class="sw-agents"></div>
@@ -102,6 +100,10 @@
     <div id="swBoard"><p class="muted">Quadro vazio.</p></div>
   </div>
 
+
+  <details class="card tech" id="techDetails">
+    <summary><strong>Transparência técnica (agentes, eventos e trilha)</strong></summary>
+    <p class="muted">Como o enxame chegou ao que está acima: câmera, relógio, check-ins brutos, trilha de execução e o Safety Engine. É material de conferência; a decisão clínica não depende de abrir isto.</p>
   <div class="tech-sec">
     <h3><span class="elo-icon" aria-hidden="true" data-icon="device.camera" data-icon-size="sm"></span> Câmera</h3>
     <div id="camera"><p class="muted">Sem sessões de câmera no período.</p></div>
