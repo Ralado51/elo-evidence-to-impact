@@ -27,4 +27,7 @@ Aviso: este é um protótipo de hackathon. Usa apenas dados sintéticos. Não é
 
 ## Equipe
 
-Raquel (terapeuta ocupacional) e Airton Justino de Oliveira Junior (Product Owner).
+- Raquel Cristina Delazari: terapeuta ocupacional
+- Airton Justino de Oliveira Junior: produto e engenharia (PO)
+- Tiago Jeronimo Alves: martech
+- Eliseu Sobral Santos: arquitetura

@@ -6,7 +6,9 @@
 
 Hack Brasil 2026 · Trilha Saúde e bem-estar · **Status: protótipo funcional, sem validação clínica**
 
-- Versão da final: https://next.eloterapia.com.br (branch `next/visao-agentic`)
+- Versão da final: https://next.eloterapia.com.br (branch `main`, tag `v1.1.0-next`)
+- Slides do pitch: [LINK_DOS_SLIDES]
+- Processo, histórias de usuário e Dark Factory: [`docs/processo/`](docs/processo/README.md)
 - Versão submetida: tag `v1.0.1-mvp` (stack em https://functional.eloterapia.com.br)
 - Landing da versão anterior (Evidence-to-Impact): https://evidence.eloterapia.com.br
 
@@ -102,7 +104,10 @@ O **Evidence-to-Impact pediátrico** (documentação baseada em evidências para
 
 ## Equipe
 
-<!-- equipe: aguardando decisão do PO -->
+- Airton Justino de Oliveira Junior: produto e engenharia (PO)
+- Raquel Cristina Delazari: terapeuta ocupacional, domínio clínico
+- Tiago Jeronimo Alves: martech
+- Eliseu Sobral Santos: arquiteto
 
 - Airton Justino de Oliveira Junior: produto e engenharia
 - Raquel Cristina Delazari: terapeuta ocupacional, domínio clínico
