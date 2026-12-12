@@ -1,0 +1,30 @@
+# Elo Functional Intelligence
+
+> Plataforma de apoio à terapia ocupacional entre sessões. A tecnologia observa, a inteligência artificial organiza e o terapeuta decide. Projeto finalista do Hack Brasil 2026 (trilha saúde).
+
+Aviso: este é um protótipo de hackathon. Usa apenas dados sintéticos. Não é dispositivo médico, não tem uso clínico e não substitui o julgamento do terapeuta.
+
+## O que o Elo faz
+
+- Minha rotina: o paciente registra a rotina e a prática entre as sessões.
+- Entre sessões: o terapeuta acompanha a evolução funcional dos registros.
+- Agentes: nove agentes organizam informações. Só o Companion e o Clinical Insight usam um modelo de linguagem.
+- Trava de segurança (Evidence & Safety Engine): toda saída passa por uma checagem antes de chegar ao terapeuta.
+- Autonomia limitada: os agentes atuam nos níveis N0 a N2. A decisão clínica (N3) nunca é tomada por um agente; é sempre do terapeuta.
+
+## Limites
+
+- Dados sintéticos apenas; nenhum dado real de paciente.
+- Sem depoimentos ou estatísticas de uso real.
+- Partes do protótipo são reais, experimentais ou simuladas.
+
+## Links
+
+- [Página inicial (pt/en)](https://next.eloterapia.com.br/)
+- [Telas do protótipo](https://next.eloterapia.com.br/v3/)
+- [Repositório](https://github.com/Ralado51/elo-evidence-to-impact)
+- [Sitemap](https://next.eloterapia.com.br/sitemap.xml)
+
+## Equipe
+
+Raquel (terapeuta ocupacional) e Airton Justino de Oliveira Junior (Product Owner).

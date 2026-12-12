@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# llms.txt: https://next.eloterapia.com.br/llms.txt
+Sitemap: https://next.eloterapia.com.br/sitemap.xml
