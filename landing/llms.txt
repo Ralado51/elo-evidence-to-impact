@@ -22,6 +22,8 @@ Aviso: este é um protótipo de hackathon. Usa apenas dados sintéticos. Não é
 
 - [Página inicial (pt/en)](https://next.eloterapia.com.br/)
 - [Telas do protótipo](https://next.eloterapia.com.br/v3/)
+- [Manual do sistema](https://next.eloterapia.com.br/v3/manual.html)
+- [Manual no repositório](https://github.com/Ralado51/elo-evidence-to-impact/blob/main/docs/manual/MANUAL.md)
 - [Repositório](https://github.com/Ralado51/elo-evidence-to-impact)
 - [Sitemap](https://next.eloterapia.com.br/sitemap.xml)
 

@@ -8,6 +8,7 @@ Hack Brasil 2026 · Trilha Saúde e bem-estar · **Status: protótipo funcional,
 
 - Versão da final: https://next.eloterapia.com.br (branch `main`, tag `v1.1.0-next`)
 - Slides do pitch: [LINK_DOS_SLIDES]
+- Manual do sistema (paciente, terapeuta e roteiro da demo): [`docs/manual/MANUAL.md`](docs/manual/MANUAL.md) · no site: https://next.eloterapia.com.br/v3/manual.html
 - Processo, histórias de usuário e Dark Factory: [`docs/processo/`](docs/processo/README.md)
 - Versão submetida: tag `v1.0.1-mvp` (stack em https://functional.eloterapia.com.br)
 - Landing da versão anterior (Evidence-to-Impact): https://evidence.eloterapia.com.br
